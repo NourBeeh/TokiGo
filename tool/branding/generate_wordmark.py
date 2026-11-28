@@ -67,7 +67,7 @@ TARGET_INK_PX = int(TARGET_INK_DP * SCALE)
 
 CANVAS_WIDE = (1024, 360)  # launch_background centers this bitmap
 CANVAS_SQUARE = 1024  # compact mark / Android 12 adaptive foreground
-MARK_INK_W = 680  # inside the 66% adaptive safe zone
+MARK_INK_W = 612  # inside the 66% adaptive safe zone (owner: slightly smaller)
 MARK_RADIUS = 220
 REFERENCE_PX = 180  # first-pass render used to solve the font size
 

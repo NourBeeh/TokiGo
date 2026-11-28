@@ -31,7 +31,7 @@ from PIL import Image
 
 # --- canonical composition spec -------------------------------------------
 CANVAS = (1024, 640)  # 4x: 256x160dp on the device
-WORDMARK_INK_W = 640  # 4x: 160dp of real ink
+WORDMARK_INK_W = 512  # 4x: 128dp of real ink (owner: slightly smaller splash name)
 
 BRANDING_CANVAS = (800, 320)  # Android 12+ branding slot, 200x80dp @4x
 BRANDING_INK_W = 640  # 4x: 160dp of real ink

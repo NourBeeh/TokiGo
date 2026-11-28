@@ -3,8 +3,8 @@
 `flutter_native_splash:create` writes a white iOS storyboard background and
 `contentMode="center"` every time it runs. The packaged splash image already
 has the dark field, but a white storyboard can flash before that image loads.
-The generator also emits trailing spaces in `web/index.html`, which fail
-`git diff --check`. Run this after every native splash regeneration:
+The generator also emits trailing spaces and ever-growing blank-line runs in
+`web/index.html`. Run this after every native splash regeneration:
 
     dart run flutter_native_splash:create
     python scripts/normalize_ios_launch_screen.py
@@ -40,9 +40,13 @@ def normalize_storyboard() -> None:
 
 def normalize_web_index() -> None:
     text = WEB_INDEX.read_bytes().decode("utf-8")
+    newline = "\r\n" if "\r\n" in text else "\n"
     # The generator's HTML template emits whitespace-only lines with two
     # spaces. Strip trailing blanks without changing the file's line endings.
     text = re.sub(r"[ \t]+(?=\r?\n)", "", text)
+    # Every `flutter_native_splash:create` re-injects its blocks with more
+    # blank lines. Cap long runs so regenerating the splash stays idempotent.
+    text = re.sub(r"(?:[ \t]*\r?\n){3,}", lambda _: newline * 3, text)
     WEB_INDEX.write_bytes(text.encode("utf-8"))
 
 
