@@ -266,13 +266,23 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   void _selectFlightForBooking(WidgetRef ref, HomeItem flight) {
+    // Phase A: a booking hand-off needs the provider's own price AND currency.
+    // Without them there is nothing honest to hand over — the old code minted
+    // `0` / `USD` and sent the traveller into checkout with a fake total.
+    final double? offerPrice = flight.price;
+    final String? offerCurrency = flight.currency;
+    if (offerPrice == null ||
+        offerCurrency == null ||
+        offerCurrency.trim().isEmpty) {
+      return;
+    }
     final Map<String, dynamic> metadata = flight.metadata;
     ref.read(selectedOfferProvider.notifier).state = SelectedOffer(
       offerId: flight.id,
       providerId: metadata['providerId']?.toString() ?? '',
       providerName: metadata['providerName']?.toString() ?? '',
-      price: flight.price ?? 0,
-      currency: flight.currency ?? 'USD',
+      price: offerPrice,
+      currency: offerCurrency,
       searchId: '',
       offerType: 'flight',
       title: flight.title,

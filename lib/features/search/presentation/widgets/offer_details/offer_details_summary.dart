@@ -81,6 +81,10 @@ OfferDetailsSummary offerDetailsSummaryOf(Object offer) {
         price: price,
         currency: currency,
       ),
-    _ => (title: '', subtitle: '', imageUrl: null, price: 0, currency: 'USD'),
+    // An unknown vertical answers an empty summary: no invented title, no
+    // invented price, and no invented currency code (Phase A). The empty
+    // currency keeps the CTA on "Check availability" and prints any amount
+    // without a borrowed `USD` label.
+    _ => (title: '', subtitle: '', imageUrl: null, price: 0, currency: ''),
   };
 }

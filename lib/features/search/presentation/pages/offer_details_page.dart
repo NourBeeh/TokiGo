@@ -307,8 +307,11 @@ class _OfferDetailsPageState extends ConsumerState<OfferDetailsPage> {
                       context.go('/trip-builder');
                       return;
                     }
-                    ref.read(selectedOfferProvider.notifier).state =
-                        _selectedOfferFrom(bookingTarget);
+                    final SelectedOffer? handoff = _selectedOfferFrom(
+                      bookingTarget,
+                    );
+                    if (handoff == null) return;
+                    ref.read(selectedOfferProvider.notifier).state = handoff;
                     if (bookingTarget is HotelOffer) {
                       context.push('/booking/hotel-guests');
                     } else {
@@ -365,18 +368,14 @@ class _OfferDetailsPageState extends ConsumerState<OfferDetailsPage> {
     };
   }
 
-  SelectedOffer _selectedOfferFrom(Object offer) {
-    // ONE hand-off mapping (`SelectedOffer.fromOffer`) so the confirmation page
-    // can name the item that was really booked — title, photo and its own dates.
+  /// ONE hand-off mapping (`SelectedOffer.fromOffer`) so the confirmation page
+  /// can name the item that was really booked — title, photo and its own dates.
+  ///
+  /// Phase A: an offer that is not a [BaseOffer] carries no provider identity,
+  /// price or currency at all. Returning `null` (and skipping the hand-off) is
+  /// the honest answer — the old fallback minted a `USD 0` phantom offer.
+  SelectedOffer? _selectedOfferFrom(Object offer) {
     if (offer is BaseOffer) return SelectedOffer.fromOffer(offer);
-    return const SelectedOffer(
-      offerId: '',
-      providerId: '',
-      providerName: '',
-      price: 0,
-      currency: 'USD',
-      searchId: '',
-      offerType: 'flight',
-    );
+    return null;
   }
 }

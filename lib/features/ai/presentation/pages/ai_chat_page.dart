@@ -208,12 +208,23 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
       HomeCardType.package => 'package',
       _ => 'hotel',
     };
+    // Phase A: a booking hand-off needs the provider's own price AND currency.
+    // Without them there is nothing honest to hand over — the old code minted
+    // `0` / `USD` and sent the traveller into checkout with a fake total.
+    final double? offerPrice = item.price;
+    final String? offerCurrency = item.currency;
+    if (offerPrice == null ||
+        offerCurrency == null ||
+        offerCurrency.trim().isEmpty) {
+      return;
+    }
+
     ref.read(selectedOfferProvider.notifier).state = SelectedOffer(
       offerId: item.id,
       providerId: item.metadata['providerId']?.toString() ?? '',
       providerName: item.metadata['providerName']?.toString() ?? '',
-      price: item.price ?? 0,
-      currency: item.currency ?? 'USD',
+      price: offerPrice,
+      currency: offerCurrency,
       searchId: '',
       offerType: offerType,
       metadata: item.metadata,

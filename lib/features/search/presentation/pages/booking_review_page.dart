@@ -150,7 +150,9 @@ class BookingReviewPage extends ConsumerWidget {
 
     final providerName = record?.providerName ?? selectedOffer?.providerName;
     final price = record?.authoritativePrice ?? selectedOffer?.price ?? 0;
-    final currency = record?.currency ?? selectedOffer?.currency ?? 'USD';
+    // Phase A: no borrowed `USD` when neither the record nor the selected offer
+    // states a currency — an empty code prints the amount alone.
+    final currency = record?.currency ?? selectedOffer?.currency ?? '';
     final offerType = selectedOffer?.offerType ?? record?.type ?? '';
 
     return Scaffold(

@@ -12,9 +12,12 @@ String formatCardPrice({
 }) {
   final value = price;
   if (value == null) return '';
-  final cur = currency ?? 'USD';
+  // A missing currency code stays missing: printing `USD` here would relabel
+  // provider money that never stated a currency (Phase A rule 13/14). The
+  // amount is still shown, just without an invented code.
+  final cur = (currency ?? '').trim();
   final amount = value.toStringAsFixed(0);
-  return showCurrency ? '$cur $amount' : amount;
+  return showCurrency && cur.isNotEmpty ? '$cur $amount' : amount;
 }
 
 class CardPrice extends StatelessWidget {

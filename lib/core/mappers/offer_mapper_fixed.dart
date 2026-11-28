@@ -4,6 +4,7 @@ import '../domain/models/offers/car_offer.dart';
 import '../domain/models/offers/travel_package_offer.dart';
 import '../domain/models/offers/base_offer.dart';
 import '../domain/models/offers/customer_price.dart';
+import 'provider_facts.dart';
 
 DateTime? _parse(dynamic v) {
   if (v == null) return null;
@@ -131,7 +132,7 @@ BaseOffer? _mapOffer(Map<String, dynamic> j, int depth) {
   final reviewCount = int.tryParse(j['reviewCount']?.toString() ?? '');
   final rawCustomerPrice = j['customerPrice'];
   final customerPrice = rawCustomerPrice is Map<String, dynamic>
-      ? CustomerPrice.fromJson(rawCustomerPrice)
+      ? CustomerPrice.tryParse(rawCustomerPrice)
       : null;
   switch (t) {
     case 'flight': {
@@ -190,6 +191,20 @@ BaseOffer? _mapOffer(Map<String, dynamic> j, int depth) {
       );
     }
     case 'hotel':
+      // Phase A (fixed decisions 13/14): the same rule the live hotel-search
+      // repository applies. A hotel row without an id, provider identity, a
+      // currency or a positive price is NOT a showable offer — rehydrating it
+      // from the offline cache with `''` currency and a `0` price is what made
+      // the two parse paths disagree about the same payload.
+      if (!hasCompleteProviderFacts(
+        id: id,
+        providerId: providerId,
+        providerName: providerName,
+        currency: currency,
+        price: price,
+      )) {
+        return null;
+      }
       // Nested room-type offers (Phase 2C). Parsed one level deep: the
       // backend's grouped row carries every valid offer, each of which is a
       // complete hotel offer in its own right.

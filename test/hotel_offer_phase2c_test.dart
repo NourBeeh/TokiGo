@@ -136,13 +136,16 @@ void main() {
       expect(offer.checkOut, isNull);
     });
 
-    test('an absent currency stays empty instead of being relabelled USD', () {
+    test('an absent currency drops the offer instead of relabelling USD', () {
       final map = roomOffer(id: 'no-currency', roomType: 'Twin', price: 200)
         ..remove('currency');
 
-      final offer = mapOffer(map) as HotelOffer;
-
-      expect(offer.currency, '');
+      // Phase A (fixed decisions 13/14): identity, price and currency are
+      // provider facts. A row that cannot state its currency is no longer kept
+      // with `''` (it could not be priced honestly) and is never relabelled
+      // `USD` — the shared mapper now drops it, exactly like the live
+      // hotel-search repository.
+      expect(mapOffer(map), isNull);
     });
   });
 

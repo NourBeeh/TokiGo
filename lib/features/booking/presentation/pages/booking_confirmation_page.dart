@@ -145,7 +145,9 @@ class _BookingConfirmationPageState
         .fold<double>(0, (s, a) => s + a.total);
     // Real provider price + real add-ons, in the provider's currency.
     final total = record.authoritativePrice + addOnsTotal;
-    final currency = record.currency.isEmpty ? 'USD' : record.currency;
+    // Phase A: a booking that states no currency shows the amount with no
+    // code — never a borrowed `USD` label.
+    final currency = record.currency;
     final reference = record.bookingReference;
     final travelersCount = record.travelers.isNotEmpty
         ? record.travelers.length

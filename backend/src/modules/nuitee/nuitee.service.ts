@@ -8,6 +8,7 @@ import {
   termsVersionOf,
 } from '../../common/pricing/offer-terms';
 import { NuiteeClient } from './nuitee.client';
+import { resolveNuiteeSettlementCurrency } from './settlement-currency';
 import { countryFor } from './nuitee.cities';
 import {
   dateStr,
@@ -64,11 +65,19 @@ export class NuiteeService implements HotelProvider {
   ) {
     this.client = new NuiteeClient(configService);
     this.contentCache = contentCache;
-    const configured = configService.get<string>('NUITEE_CURRENCY');
-    this.settlementCurrency =
-      typeof configured === 'string' && /^[A-Za-z]{3}$/.test(configured.trim())
-        ? configured.trim().toUpperCase()
-        : 'USD';
+    // Phase A / F7: the request currency comes from NUITEE_CURRENCY. When it
+    // is missing/invalid the legacy USD request convention remains, but it is
+    // no longer a silent fallback: the warning makes the configuration gap
+    // visible. Market context decides guest nationality, not this currency.
+    const settlement = resolveNuiteeSettlementCurrency(
+      configService.get<string>('NUITEE_CURRENCY'),
+    );
+    this.settlementCurrency = settlement.currency;
+    if (!settlement.explicitlyConfigured) {
+      this.logger.warn(
+        'NUITEE_CURRENCY is missing or not a 3-letter ISO-4217 code; using the USD request convention. Set NUITEE_CURRENCY explicitly for this environment.',
+      );
+    }
   }
 
   /**

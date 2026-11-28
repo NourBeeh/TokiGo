@@ -1,5 +1,6 @@
 import 'package:tokigo/core/domain/models/offers/customer_price.dart';
 import 'package:tokigo/core/domain/models/offers/hotel_offer.dart';
+import 'package:tokigo/core/mappers/provider_facts.dart';
 import 'package:tokigo/core/repositories/contracts/hotel_repository.dart';
 import 'package:tokigo/core/network/http_api_client.dart';
 import 'package:tokigo/core/network/api_error.dart';
@@ -191,9 +192,34 @@ class HotelRepositoryImpl implements HotelRepository {
 
   HotelOffer? _offerFromMap(Map<String, dynamic> item) {
     try {
+      // Phase A / F12 (fixed decisions 13-14): identity, price and currency
+      // are provider facts. An offer missing one of them is DROPPED, never
+      // completed with a guess such as 'nuitee', 'Nuitee', 0 or 'USD'.
+      // Dates are nullable on HotelOffer: an absent date stays null instead
+      // of being replaced with "now" (+ 2 days).
+      final id = _nonEmpty(item['id']);
+      final providerId = _nonEmpty(item['providerId']);
+      final providerName = _nonEmpty(item['providerName']);
+      final currency = _nonEmpty(item['currency']);
+      final price = item['price'];
+      if (id == null ||
+          providerId == null ||
+          providerName == null ||
+          currency == null ||
+          price is! num ||
+          !hasCompleteProviderFacts(
+            id: id,
+            providerId: providerId,
+            providerName: providerName,
+            currency: currency,
+            price: price.toDouble(),
+          )) {
+        return null;
+      }
+
       final rawCustomerPrice = item['customerPrice'];
       final CustomerPrice? customerPrice = rawCustomerPrice is Map
-          ? CustomerPrice.fromJson(Map<String, dynamic>.from(rawCustomerPrice))
+          ? CustomerPrice.tryParse(Map<String, dynamic>.from(rawCustomerPrice))
           : null;
       // The provider's own metadata (coordinates, address, distance, stars)
       // reaches the client verbatim. The map view and the details page read
@@ -202,22 +228,18 @@ class HotelRepositoryImpl implements HotelRepository {
           ? Map<String, dynamic>.from(item['metadata'] as Map)
           : const <String, dynamic>{};
       return HotelOffer(
-        id: item['id']?.toString() ?? '',
-        providerId: item['providerId']?.toString() ?? 'nuitee',
-        providerName: item['providerName']?.toString() ?? 'Nuitee',
+        id: id,
+        providerId: providerId,
+        providerName: providerName,
         title: item['title']?.toString() ?? '',
-        price: (item['price'] as num?)?.toDouble() ?? 0,
-        currency: item['currency']?.toString() ?? 'USD',
+        price: price.toDouble(),
+        currency: currency,
         customerPrice: customerPrice,
         metadata: metadata,
         city: item['city']?.toString() ?? '',
         country: item['country']?.toString() ?? '',
-        checkIn:
-            DateTime.tryParse(item['checkIn']?.toString() ?? '') ??
-            DateTime.now(),
-        checkOut:
-            DateTime.tryParse(item['checkOut']?.toString() ?? '') ??
-            DateTime.now().add(const Duration(days: 2)),
+        checkIn: DateTime.tryParse(item['checkIn']?.toString() ?? ''),
+        checkOut: DateTime.tryParse(item['checkOut']?.toString() ?? ''),
         roomType: item['roomType']?.toString() ?? '',
         rating: (item['rating'] as num?)?.toDouble(),
         reviewCount: (item['reviewCount'] as num?)?.toInt(),
@@ -229,6 +251,14 @@ class HotelRepositoryImpl implements HotelRepository {
     } catch (_) {
       return null; // A malformed offer never breaks the whole search.
     }
+  }
+
+  /// Returns a trimmed provider fact, or null when the payload did not state
+  /// one. Empty strings are not facts.
+  static String? _nonEmpty(Object? value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    return text.isEmpty ? null : text;
   }
 
   @override

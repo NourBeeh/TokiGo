@@ -118,11 +118,19 @@ Map<String, dynamic> offerToMap(BaseOffer offer) {
 /// Returns `null` for unknown/malformed entries instead of throwing.
 BaseOffer? offerFromMap(Map<String, dynamic> map) => mapOffer(map);
 
-/// How long a cached live hotel search may be shown.
+/// How long a cached live hotel search may be shown on the DEVICE.
 ///
 /// Provider prices are presentation snapshots, never booking truth. A short
 /// window keeps Home → Search → Back instant without serving yesterday's
 /// prices; every booking flow revalidates the selected offer.
+///
+/// Phase A TTL decision: this 15-minute window is the offline/display cache,
+/// NOT the live provider cache. The backend's distributed live-search cache
+/// is deliberately shorter (45 s,
+/// `backend/src/modules/providers/hotel-search-key.ts`
+/// `HOTEL_SEARCH_CACHE_TTL_SECONDS`). Keeping both is intentional: a device
+/// may re-show a recent search offline, but a backend search must not reuse
+/// provider inventory for long. Never treat either cache as a booking quote.
 const Duration hotelSearchCacheTtl = Duration(minutes: 15);
 
 /// Whether a stored hotel-search entry is still inside [hotelSearchCacheTtl].

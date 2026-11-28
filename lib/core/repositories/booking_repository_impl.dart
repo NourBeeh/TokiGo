@@ -21,7 +21,8 @@ import 'package:tokigo/features/booking/domain/price_change.dart';
 /// booking. The header is now attached per call from [tokenStorage]; when
 /// nobody is signed in it is omitted and the backend's 401 is surfaced as-is
 /// (the funnel asks the traveller to sign in rather than inventing identity).
-class BookingRepositoryImpl implements BookingRepository, PriceChangeDecisionRepository {
+class BookingRepositoryImpl
+    implements BookingRepository, PriceChangeDecisionRepository {
   final ApiClient client;
   final SecureTokenStorage? tokenStorage;
 
@@ -161,7 +162,9 @@ class BookingRepositoryImpl implements BookingRepository, PriceChangeDecisionRep
       providerName: (data['providerName'] ?? '').toString(),
       type: (data['type'] ?? '').toString(),
       status: _parseStatus(data['status']?.toString()),
-      currency: (data['currency'] ?? 'USD').toString(),
+      // Phase A: a booking that states no currency keeps it empty. Labelling
+      // money `USD` because the field was missing invents a financial fact.
+      currency: (data['currency'] ?? '').toString(),
       authoritativePrice: _toDouble(data['authoritativePrice']),
       priceBreakdown: _parsePriceBreakdown(data['priceBreakdown']),
       travelers: _parseTravelers(data['travelers']),
@@ -197,7 +200,7 @@ class BookingRepositoryImpl implements BookingRepository, PriceChangeDecisionRep
       basePrice: _toDouble(raw['basePrice']),
       taxes: _toDouble(raw['taxes']),
       fees: _toDouble(raw['fees']),
-      currency: (raw['currency'] ?? 'USD').toString(),
+      currency: (raw['currency'] ?? '').toString(),
     );
   }
 

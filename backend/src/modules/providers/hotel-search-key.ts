@@ -15,7 +15,16 @@ import { createHash } from 'crypto';
  * keeps Redis key length bounded no matter how many filters are sent.
  */
 
-/** Spec-mandated live-search TTL: presentation acceleration only. */
+/**
+ * Spec-mandated LIVE provider-cache TTL: presentation acceleration only.
+ *
+ * Phase A TTL decision: 45 s here is the backend's distributed live-search
+ * cache. It is intentionally different from the Flutter on-device display
+ * cache (15 min, `lib/core/storage/offline_cache_serializers.dart`
+ * `hotelSearchCacheTtl`). A device may re-show a recent search offline; the
+ * backend must not reuse provider inventory for long. Neither value is a
+ * booking quote — the selected offer is revalidated before booking.
+ */
 export const HOTEL_SEARCH_CACHE_TTL_SECONDS = 45;
 
 /** How long a fetcher may hold the distributed lock before it expires. */

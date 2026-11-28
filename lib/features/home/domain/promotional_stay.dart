@@ -122,7 +122,7 @@ class PromotionalStay {
       searchedToDate: map['searchedToDate']?.toString() ?? '',
       occupancy: _integer(map['occupancy']) ?? 2,
       nationality: map['nationality']?.toString() ?? 'EG',
-      provider: map['provider']?.toString() ?? 'nuitee',
+      provider: map['provider']?.toString().trim() ?? '',
       fetchedAt:
           DateTime.tryParse(map['fetchedAt']?.toString() ?? '') ??
           DateTime.now().toUtc(),
@@ -231,7 +231,9 @@ class NearbyStaysResponse {
       reason: map['reason']?.toString(),
       searchedFromDate: map['searchedFromDate']?.toString(),
       searchedToDate: map['searchedToDate']?.toString(),
-      currency: map['currency']?.toString() ?? 'USD',
+      // Phase A: an absent response currency stays absent (`''`); the cards
+      // then print the promotional amount with no invented code.
+      currency: map['currency']?.toString().trim() ?? '',
       occupancy: PromotionalStay._integer(map['occupancy']) ?? 2,
       nationality: map['nationality']?.toString() ?? 'EG',
       rankingVersion: map['rankingVersion']?.toString() ?? '',

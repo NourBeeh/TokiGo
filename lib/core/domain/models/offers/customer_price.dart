@@ -17,19 +17,39 @@ class CustomerPrice {
     this.lines = const <PriceLine>[],
   });
 
-  factory CustomerPrice.fromJson(Map<String, dynamic> j) {
+  /// Returns `null` when the payload is not a complete quote: both amounts
+  /// must be finite numbers and both currencies must be stated.
+  ///
+  /// Phase A (fixed decisions 13/14): every field here is a BACKEND FACT, so a
+  /// missing currency or amount is `unknown`, never `'USD'` / `'EGP'` / `0`.
+  static CustomerPrice? tryParse(Map<String, dynamic> j) {
+    final dynamic rawProviderAmount = j['providerAmount'];
+    final dynamic rawCustomerAmount = j['customerAmount'];
+    final String providerCurrency =
+        j['providerCurrency']?.toString().trim() ?? '';
+    final String customerCurrency =
+        j['customerCurrency']?.toString().trim() ?? '';
+    if (rawProviderAmount is! num ||
+        rawCustomerAmount is! num ||
+        !rawProviderAmount.isFinite ||
+        !rawCustomerAmount.isFinite ||
+        providerCurrency.isEmpty ||
+        customerCurrency.isEmpty) {
+      return null;
+    }
     final rawLines = j['lines'];
     final lines = rawLines is List
         ? rawLines
               .whereType<Map>()
-              .map((l) => PriceLine.fromJson(Map<String, dynamic>.from(l)))
-              .toList()
+              .map((l) => PriceLine.tryParse(Map<String, dynamic>.from(l)))
+              .whereType<PriceLine>()
+              .toList(growable: false)
         : const <PriceLine>[];
     return CustomerPrice(
-      providerAmount: (j['providerAmount'] as num?)?.toDouble() ?? 0,
-      providerCurrency: j['providerCurrency']?.toString() ?? 'USD',
-      customerAmount: (j['customerAmount'] as num?)?.toDouble() ?? 0,
-      customerCurrency: j['customerCurrency']?.toString() ?? 'EGP',
+      providerAmount: rawProviderAmount.toDouble(),
+      providerCurrency: providerCurrency,
+      customerAmount: rawCustomerAmount.toDouble(),
+      customerCurrency: customerCurrency,
       pricingVersion: j['pricingVersion']?.toString() ?? '',
       expiresAt: j['expiresAt']?.toString() ?? '',
       fxSource: j['fx']?['source']?.toString(),
@@ -48,7 +68,7 @@ class CustomerPrice {
   final double? fxRate;
   final List<PriceLine> lines;
 
-  /// Round-trips through [CustomerPrice.fromJson] (offline cache).
+  /// Round-trips through [CustomerPrice.tryParse] (offline cache).
   Map<String, dynamic> toJson() => <String, dynamic>{
     'providerAmount': providerAmount,
     'providerCurrency': providerCurrency,
@@ -75,6 +95,10 @@ class CustomerPrice {
 }
 
 /// One breakdown line of the customer quote (BASE/MARKUP/PAYMENT_FEE/...).
+///
+/// A line without its own currency or amount is dropped by
+/// [PriceLine.tryParse]: relabelling it `EGP` would misstate the breakdown
+/// the traveller is about to pay.
 @immutable
 class PriceLine {
   const PriceLine({
@@ -84,12 +108,19 @@ class PriceLine {
     required this.currency,
   });
 
-  factory PriceLine.fromJson(Map<String, dynamic> j) => PriceLine(
-    type: j['type']?.toString() ?? 'BASE',
-    label: j['label']?.toString() ?? '',
-    amount: (j['amount'] as num?)?.toDouble() ?? 0,
-    currency: j['currency']?.toString() ?? 'EGP',
-  );
+  static PriceLine? tryParse(Map<String, dynamic> j) {
+    final dynamic rawAmount = j['amount'];
+    final String currency = j['currency']?.toString().trim() ?? '';
+    if (rawAmount is! num || !rawAmount.isFinite || currency.isEmpty) {
+      return null;
+    }
+    return PriceLine(
+      type: j['type']?.toString() ?? '',
+      label: j['label']?.toString() ?? '',
+      amount: rawAmount.toDouble(),
+      currency: currency,
+    );
+  }
 
   final String type;
   final String label;
