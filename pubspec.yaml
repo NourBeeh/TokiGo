@@ -126,9 +126,12 @@ flutter_native_splash:
     # wordmark in the icon slot is the whole splash: no second branding
     # raster underneath it, which used to read as a duplicated old splash.
     color: "#111111"
-    image: assets/icon/app_icon_adaptive_dark_foreground_1024.png
+    # Splash-only mark (generate_splash.py): same plate as the compact app
+    # icon mark, with smaller ink, so the splash name can shrink without
+    # shrinking the launcher icon or the in-app AI mark.
+    image: assets/branding/logo_splash_android12.png
     color_dark: "#111111"
-    image_dark: assets/icon/app_icon_adaptive_dark_foreground_1024.png
+    image_dark: assets/branding/logo_splash_android12.png
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

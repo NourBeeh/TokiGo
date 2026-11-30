@@ -53,6 +53,18 @@ FINAL_ASSETS = (
 MIN_TOKI_COVERAGE = 0.015
 MIN_GO_COVERAGE = 0.008
 
+# The splash assets carry a deliberately smaller name than the launcher
+# assets (owner 2026-11-30: splash ink reduced to 112dp composed / 536px on
+# the Android 12 plate), so their ink covers less of the canvas. They get
+# their own floor, still far above a speck or a missing half.
+SPLASH_ASSETS = (
+    "assets/branding/logo_splash_dark.png",
+    "android/app/src/main/res/drawable-xxxhdpi/splash.png",
+    "android/app/src/main/res/drawable-xxxhdpi/android12splash.png",
+)
+MIN_SPLASH_TOKI_COVERAGE = 0.010
+MIN_SPLASH_GO_COVERAGE = 0.008
+
 
 class Checker:
     def __init__(self) -> None:
@@ -189,7 +201,12 @@ def edge_ink(im: Image.Image, predicate) -> int:
     )
 
 
-def check_asset(path: Path, checker: Checker) -> None:
+def check_asset(
+    path: Path,
+    checker: Checker,
+    min_toki: float = MIN_TOKI_COVERAGE,
+    min_go: float = MIN_GO_COVERAGE,
+) -> None:
     if not path.exists():
         checker.fail(f"{path}: missing")
         return
@@ -203,16 +220,16 @@ def check_asset(path: Path, checker: Checker) -> None:
     parts = ink_components(im, is_white)
     toki_ink = sum(n for n, box in parts if (box[0] + box[2]) / 2 < w / 2)
     go_ink = sum(n for n, box in parts if (box[0] + box[2]) / 2 >= w / 2)
-    if toki_ink / total < MIN_TOKI_COVERAGE:
+    if toki_ink / total < min_toki:
         checker.fail(
             f"{label}: the 'Toki' half covers only {toki_ink / total:.1%} "
-            f"(minimum {MIN_TOKI_COVERAGE:.0%})"
+            f"(minimum {min_toki:.0%})"
         )
         return
-    if go_ink / total < MIN_GO_COVERAGE:
+    if go_ink / total < min_go:
         checker.fail(
             f"{label}: the 'Go' half covers only {go_ink / total:.1%} "
-            f"(minimum {MIN_GO_COVERAGE:.0%})"
+            f"(minimum {min_go:.0%})"
         )
         return
 
@@ -320,7 +337,15 @@ def main() -> int:
     print()
     print("final assets:")
     for asset in FINAL_ASSETS:
-        check_asset(args.repo / asset, checker)
+        if asset in SPLASH_ASSETS:
+            check_asset(
+                args.repo / asset,
+                checker,
+                min_toki=MIN_SPLASH_TOKI_COVERAGE,
+                min_go=MIN_SPLASH_GO_COVERAGE,
+            )
+        else:
+            check_asset(args.repo / asset, checker)
 
     print()
     print("launch images (all platforms, all densities):")

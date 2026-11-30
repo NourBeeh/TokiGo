@@ -15,6 +15,11 @@ Writes:
   assets/branding/logo_splash_dark.png         dark composed splash
   assets/branding/logo_branding.png            Android 12+ light branding
   assets/branding/logo_branding_dark.png       Android 12+ dark branding
+  assets/branding/logo_splash_android12.png    Android 12+ splash mark
+
+The Android 12+ mark is a splash-only copy of the compact mark (same #111111
+plate, smaller ink), so shrinking the splash name never shrinks the launcher
+icon or the in-app AI mark, which keep using the app_icon_adaptive masters.
 
 Then regenerate the native resources:
 
@@ -27,14 +32,22 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 # --- canonical composition spec -------------------------------------------
 CANVAS = (1024, 640)  # 4x: 256x160dp on the device
-WORDMARK_INK_W = 512  # 4x: 128dp of real ink (owner: slightly smaller splash name)
+WORDMARK_INK_W = 448  # 4x: 112dp of real ink (owner 2026-11-30: smaller splash name)
 
 BRANDING_CANVAS = (800, 320)  # Android 12+ branding slot, 200x80dp @4x
 BRANDING_INK_W = 640  # 4x: 160dp of real ink
+
+# Android 12+ splash mark: mirrors build_compact_mark in generate_wordmark.py
+# (1024px plate, radius 220, #111111) at 7/8 of its 612px ink — the same
+# reduction as the composed splash above (512 -> 448).
+ANDROID12_CANVAS = 1024
+ANDROID12_INK_W = 536  # 612 * 7/8, rounded
+ANDROID12_PLATE = (0x11, 0x11, 0x11)
+ANDROID12_RADIUS = 220
 
 WORDMARK_LIGHT = Path("assets/branding/logo_wordmark.png")
 WORDMARK_DARK = Path("assets/branding/logo_wordmark_dark.png")
@@ -43,6 +56,7 @@ OUT_LIGHT = Path("assets/branding/logo_splash.png")
 OUT_DARK = Path("assets/branding/logo_splash_dark.png")
 OUT_BRANDING = Path("assets/branding/logo_branding.png")
 OUT_BRANDING_DARK = Path("assets/branding/logo_branding_dark.png")
+OUT_ANDROID12 = Path("assets/branding/logo_splash_android12.png")
 
 
 def _load_rgba(path: Path) -> Image.Image:
@@ -95,11 +109,38 @@ def _branding(wordmark_path: Path, out: Path) -> None:
     print(f"{out}: canvas={BRANDING_CANVAS} wordmark={BRANDING_INK_W}px")
 
 
+def _android12(wordmark_path: Path, out: Path) -> None:
+    """The compact splash mark: wordmark ink on the #111111 plate.
+
+    Same plate geometry as build_compact_mark in generate_wordmark.py, drawn
+    from the dark (fixed) wordmark master at ANDROID12_INK_W.
+    """
+    canvas = Image.new("RGBA", (ANDROID12_CANVAS, ANDROID12_CANVAS), (0, 0, 0, 0))
+    plate = Image.new("RGBA", canvas.size, ANDROID12_PLATE + (0,))
+    mask = Image.new("L", canvas.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (0, 0, ANDROID12_CANVAS - 1, ANDROID12_CANVAS - 1),
+        radius=ANDROID12_RADIUS,
+        fill=255,
+    )
+    plate.putalpha(mask)
+    canvas.alpha_composite(plate)
+    wordmark, (ink_x, ink_y), (ink_w, ink_h) = _scaled_ink(
+        wordmark_path, ANDROID12_INK_W
+    )
+    left = (ANDROID12_CANVAS - ink_w) // 2 - ink_x
+    top = (ANDROID12_CANVAS - ink_h) // 2 - ink_y
+    canvas.alpha_composite(wordmark, (left, top))
+    canvas.save(out, format="PNG", optimize=True)
+    print(f"{out}: canvas={(ANDROID12_CANVAS, ANDROID12_CANVAS)} wordmark={ANDROID12_INK_W}px")
+
+
 def main() -> int:
     _compose(WORDMARK_LIGHT, OUT_LIGHT)
     _compose(WORDMARK_DARK, OUT_DARK)
     _branding(WORDMARK_LIGHT, OUT_BRANDING)
     _branding(WORDMARK_DARK, OUT_BRANDING_DARK)
+    _android12(WORDMARK_DARK, OUT_ANDROID12)
     print("now run: dart run flutter_native_splash:create")
     return 0
 
