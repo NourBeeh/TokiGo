@@ -7,8 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:tokigo/core/domain/models/home/home_item.dart';
 import 'package:tokigo/core/domain/models/home/home_section.dart';
 import 'package:tokigo/core/domain/models/home/home_types.dart';
-import 'package:tokigo/core/network/api_result.dart';
-import 'package:tokigo/core/repositories/contracts/home_repository.dart';
 import 'package:tokigo/core/theme/app_theme.dart';
 import 'package:tokigo/features/home/domain/explore_catalog.dart';
 import 'package:tokigo/features/home/domain/explore_catalog_item.dart';

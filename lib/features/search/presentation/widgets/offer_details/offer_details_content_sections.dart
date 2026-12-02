@@ -4,7 +4,6 @@ import 'package:tokigo/core/domain/models/offers/car_offer.dart';
 import 'package:tokigo/core/domain/models/offers/flight_offer.dart';
 import 'package:tokigo/core/domain/models/offers/hotel_offer.dart';
 import 'package:tokigo/core/domain/models/offers/travel_package_offer.dart';
-import 'package:tokigo/core/theme/app_colors.dart';
 import 'package:tokigo/core/theme/tokigo_colors.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/theme/app_typography.dart';

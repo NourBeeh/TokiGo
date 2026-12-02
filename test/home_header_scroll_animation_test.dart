@@ -5,9 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:tokigo/app/widgets/home_nav_buttons.dart';
-import 'package:tokigo/core/domain/models/home/home_item.dart';
-import 'package:tokigo/core/domain/models/home/home_section.dart';
-import 'package:tokigo/core/domain/models/home/home_types.dart';
 import 'package:tokigo/core/theme/app_theme.dart';
 import 'package:tokigo/features/home/presentation/pages/home_page.dart';
 import 'package:tokigo/features/home/providers/home_providers.dart';
@@ -23,35 +20,6 @@ import 'package:tokigo/l10n/app_localizations.dart';
 ///
 /// Every test measures real widget rectangles and visibility across scroll
 /// states — no opacity flags or internal state are asserted.
-List<HomeSection> _tallSections() => <HomeSection>[
-      HomeSection(
-        id: 'discover',
-        title: 'Discover',
-        layout: HomeSectionLayout.grid,
-        items: <HomeItem>[
-          for (int i = 0; i < 12; i++)
-            HomeItem(
-              id: 'city-$i',
-              type: HomeCardType.destination,
-              title: 'City $i',
-              subtitle: 'Country',
-            ),
-        ],
-      ),
-    ];
-
-List<HomeItem> _hotels() => <HomeItem>[
-      for (int i = 0; i < 6; i++)
-        HomeItem(
-          id: 'hotel-$i',
-          type: HomeCardType.hotel,
-          title: 'Hotel $i',
-          subtitle: 'Cairo',
-          price: 100,
-          currency: 'EGP',
-        ),
-    ];
-
 Widget _app({Locale locale = const Locale('en')}) => ProviderScope(
       overrides: <Override>[
         geoCountryProvider.overrideWith((ref) async => null),

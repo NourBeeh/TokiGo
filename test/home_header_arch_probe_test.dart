@@ -5,9 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:tokigo/app/widgets/home_nav_buttons.dart';
-import 'package:tokigo/core/domain/models/home/home_item.dart';
-import 'package:tokigo/core/domain/models/home/home_section.dart';
-import 'package:tokigo/core/domain/models/home/home_types.dart';
 import 'package:tokigo/core/theme/app_theme.dart';
 import 'package:tokigo/features/home/presentation/pages/home_page.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_ai_search_field.dart';
@@ -21,35 +18,6 @@ import 'package:tokigo/l10n/app_localizations.dart';
 /// The original header and the feed are ONE scroll view; the compact search is
 /// an OVERLAY outside it. These checks complement the measured-geometry
 /// contract in `home_header_scroll_animation_test.dart`.
-List<HomeSection> _sections() => <HomeSection>[
-      HomeSection(
-        id: 'discover',
-        title: 'Discover',
-        layout: HomeSectionLayout.grid,
-        items: <HomeItem>[
-          for (int i = 0; i < 6; i++)
-            HomeItem(
-              id: 'city-$i',
-              type: HomeCardType.destination,
-              title: 'City $i',
-              subtitle: 'Country',
-            ),
-        ],
-      ),
-    ];
-
-List<HomeItem> _hotels() => <HomeItem>[
-      for (int i = 0; i < 4; i++)
-        HomeItem(
-          id: 'hotel-$i',
-          type: HomeCardType.hotel,
-          title: 'Hotel $i',
-          subtitle: 'Cairo',
-          price: 100,
-          currency: 'EGP',
-        ),
-    ];
-
 Widget _app() => ProviderScope(
       overrides: <Override>[
         geoCountryProvider.overrideWith((ref) async => null),

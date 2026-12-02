@@ -8,12 +8,12 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:tokigo/core/auth/auth_provider.dart';
 import 'package:tokigo/core/geo/country_options.dart';
-import 'package:tokigo/core/storage/offline_cache_providers.dart';
 import 'package:tokigo/core/theme/tokigo_colors.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/ui/app_button.dart';
 import 'package:tokigo/core/widgets/page_header.dart';
 import 'package:tokigo/core/widgets/pressable.dart';
+import 'package:tokigo/features/profile/application/profile_edit_controller.dart';
 import 'package:tokigo/l10n/app_localizations.dart';
 
 /// Edit profile — identity fields the traveller can change.
@@ -68,8 +68,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   Future<void> _restoreExtended() async {
     final user = ref.read(authControllerProvider).user;
     if (user == null) return;
-    final cache = ref.read(offlineCacheProvider);
-    final data = await cache.read('profile:extended:${user.id}');
+    final data = await ref
+        .read(profileEditControllerProvider)
+        .restoreExtended(user.id);
     if (data == null || !mounted) return;
     setState(() {
       if (data['dob'] is String) {
@@ -137,19 +138,19 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         phoneNumber: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
         clearPhoneNumber: _phoneCtrl.text.trim().isEmpty,
       );
-      await ref.read(offlineCacheProvider).write(
-            'profile:extended:${user.id}',
-            <String, dynamic>{
-              'title': _title,
-              'first': _firstCtrl.text.trim(),
-              'middle': _middleCtrl.text.trim(),
-              'last': _lastCtrl.text.trim(),
-              'dob': _dob?.toIso8601String(),
-              'nationality': _nationality,
-              'avatar': _avatarCtrl.text.trim(),
-              'phone': _phoneCtrl.text.trim(),
-            },
-          );
+      await ref.read(profileEditControllerProvider).saveExtended(
+        user.id,
+        <String, dynamic>{
+          'title': _title,
+          'first': _firstCtrl.text.trim(),
+          'middle': _middleCtrl.text.trim(),
+          'last': _lastCtrl.text.trim(),
+          'dob': _dob?.toIso8601String(),
+          'nationality': _nationality,
+          'avatar': _avatarCtrl.text.trim(),
+          'phone': _phoneCtrl.text.trim(),
+        },
+      );
       ref.read(authControllerProvider.notifier).updateProfile(updated);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

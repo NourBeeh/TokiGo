@@ -13,10 +13,10 @@ import '../../../../core/widgets/ai_entrance_animation.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Sign-in / registration page (Phase 17).
+/// Google sign-in page (Phase 17).
 ///
-/// One form with a mode toggle. On success the router-level listener on
-/// [authUserProvider] sends the user to their profile.
+/// On success the router-level listener on [authUserProvider] sends the user
+/// to their profile. Email/password authentication is not exposed here yet.
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key});
 
@@ -26,21 +26,9 @@ class AuthPage extends ConsumerStatefulWidget {
 
 class _AuthPageState extends ConsumerState<AuthPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _displayNameController = TextEditingController();
-
-  bool _isRegisterMode = false;
-  bool _obscurePassword = true;
-  bool _submittedOnce = false;
 
   /// Which control was used last, so a failure is described accurately.
   AuthAction _lastAction = AuthAction.password;
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   Future<void> _signInWithGoogle() async {
     setState(() => _lastAction = AuthAction.google);
@@ -49,26 +37,6 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     if (ref.read(authControllerProvider) is AuthAuthenticated) {
       context.go('/profile');
     }
-  }
-
-  String? _validateEmail(String? value) {
-    if (!_submittedOnce) return null;
-    final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email is required.';
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      return 'Enter a valid email address.';
-    }
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    if (!_submittedOnce) return null;
-    final password = value ?? '';
-    if (password.isEmpty) return 'Password is required.';
-    if (_isRegisterMode && password.length < 8) {
-      return 'Password must be at least 8 characters.';
-    }
-    return null;
   }
 
   @override

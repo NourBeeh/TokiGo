@@ -119,6 +119,7 @@ class _MemoryBody extends ConsumerWidget {
 
     if (state.isEmpty) {
       return _EmptyState(
+        errorMessage: state.errorMessage,
         onRetry: () =>
             ref.read(explicitMemoryControllerProvider.notifier).load(),
       );
@@ -166,9 +167,10 @@ class _MemoryBody extends ConsumerWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onRetry});
+  const _EmptyState({required this.onRetry, this.errorMessage});
 
   final VoidCallback onRetry;
+  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -181,13 +183,15 @@ class _EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(
-              Icons.psychology_alt_outlined,
+              errorMessage == null
+                  ? Icons.psychology_alt_outlined
+                  : Icons.cloud_off_rounded,
               size: 44,
               color: context.tokigoColors.textSecondary,
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              l10n.aiMemoryEmpty,
+              errorMessage ?? l10n.aiMemoryEmpty,
               textAlign: TextAlign.center,
               style: typography.bodyLarge.copyWith(
                 color: context.tokigoColors.textSecondary,
@@ -233,11 +237,7 @@ class _ErrorBanner extends StatelessWidget {
             ),
             Pressable.wrap(
               child: IconButton(
-                icon: Icon(
-                  Icons.close,
-                  size: 18,
-                  color: tc.onDangerContainer,
-                ),
+                icon: Icon(Icons.close, size: 18, color: tc.onDangerContainer),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: onDismiss,
               ),
@@ -610,10 +610,7 @@ class _MemoryEditorSheetState extends State<_MemoryEditorSheet> {
             ),
           if (_error != null) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              _error!,
-              style: TextStyle(color: context.tokigoColors.danger),
-            ),
+            Text(_error!, style: TextStyle(color: context.tokigoColors.danger)),
           ],
           const SizedBox(height: AppSpacing.lg),
           SizedBox(

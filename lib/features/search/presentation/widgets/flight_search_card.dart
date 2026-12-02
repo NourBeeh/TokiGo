@@ -579,7 +579,6 @@ class _DotSeparator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     return Text(
       '·',
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -596,7 +595,6 @@ class _LoadingSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:tokigo/core/auth/auth_provider.dart';
 import 'package:tokigo/core/domain/models/home/home_item.dart';
 import 'package:tokigo/core/domain/models/home/home_section.dart';
 import 'package:tokigo/core/domain/models/home/home_types.dart';
@@ -23,7 +22,7 @@ import 'package:tokigo/features/ai/domain/ai_query_context.dart';
 import 'package:tokigo/features/ai/presentation/widgets/chat_search_widgets.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_section.dart';
 import 'package:tokigo/features/home/providers/home_providers.dart'
-    show geoCountryProvider, profileRepositoryProvider;
+    show geoCountryProvider;
 import 'package:tokigo/features/search/domain/country_airport_suggestions.dart';
 import 'package:tokigo/features/search/application/providers/offer_selection_provider.dart';
 import 'package:tokigo/features/universal_search/application/voice_search_providers.dart';
@@ -54,7 +53,6 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
   final TextEditingController _textCtrl = TextEditingController();
   final FocusNode _inputFocus = FocusNode();
   final ScrollController _chatScroll = ScrollController();
-  Future<Map<String, dynamic>?>? _explicitPreferencesFuture;
 
   @override
   void initState() {
@@ -67,14 +65,15 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
     // Resolve country in the background; never block opening the chat or
     // request a new location permission.
     ref.read(geoCountryProvider.future);
-    _startExplicitPreferencesLoad();
     // A query handed over from the Home search box is submitted to the AI
     // immediately (not merely pre-filled): the reply lands in the thread.
     final initial = widget.initialPrompt?.trim() ?? '';
     if (initial.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        final explicitPreferences = await _loadExplicitPreferences();
+        final explicitPreferences = await ref.read(
+          aiChatExplicitPreferencesProvider.future,
+        );
         if (!mounted) return;
         ref
             .read(aiChatControllerProvider.notifier)
@@ -110,30 +109,16 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
     if (text.isEmpty) return;
     HapticFeedback.mediumImpact();
     _inputFocus.unfocus();
-    final explicitPreferences = await _loadExplicitPreferences();
+    final explicitPreferences = await ref.read(
+      aiChatExplicitPreferencesProvider.future,
+    );
     if (!mounted) return;
-    // Same submission pathway as AiPromptInput — no duplicated logic.
+    // Send through the conversation controller after resolving its context.
     ref
         .read(aiChatControllerProvider.notifier)
         .submit(text, context: _aiContext(explicitPreferences));
     _textCtrl.clear();
     _scheduleScrollToEnd();
-  }
-
-  void _startExplicitPreferencesLoad() {
-    if (ref.read(authUserProvider) == null) return;
-    _explicitPreferencesFuture ??= ref
-        .read(profileRepositoryProvider)
-        .fetchProfile()
-        .then((profile) {
-          if (profile?.personalizationEnabled != true) return null;
-          return profile?.explicitPreferences?.toMap();
-        });
-  }
-
-  Future<Map<String, dynamic>?> _loadExplicitPreferences() {
-    _startExplicitPreferencesLoad();
-    return _explicitPreferencesFuture ?? Future.value(null);
   }
 
   AiQueryContext _aiContext(Map<String, dynamic>? explicitPreferences) {
@@ -238,6 +223,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(aiChatExplicitPreferencesProvider);
     final aiState = ref.watch(aiChatControllerProvider);
     ref.listen(aiChatControllerProvider, (_, _) => _scheduleScrollToEnd());
     final voiceState = ref.watch(voiceSearchControllerProvider);

@@ -9,7 +9,6 @@ import 'package:tokigo/core/widgets/cards/card_favorite.dart';
 import 'package:tokigo/core/widgets/cards/card_skeleton.dart';
 import 'package:tokigo/core/widgets/cards/overlap_stay_card.dart';
 import 'package:tokigo/core/widgets/cards/travel_card_style.dart';
-import 'package:tokigo/l10n/app_localizations.dart';
 
 /// Home's horizontal-split stay card (owner decision, 2026-11).
 ///

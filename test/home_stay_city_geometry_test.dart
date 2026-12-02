@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:tokigo/core/domain/models/home/home_item.dart';
-import 'package:tokigo/core/domain/models/home/home_section.dart';
 import 'package:tokigo/core/domain/models/home/home_types.dart';
 import 'package:tokigo/core/network/api_error.dart';
 import 'package:tokigo/core/network/api_result.dart';
@@ -73,14 +72,6 @@ HomeItem _stay(String id) => HomeItem(
   rating: 4.8,
   reviewCount: 48,
   metadata: const <String, dynamic>{'city': 'Lisbon', 'stars': 5},
-);
-
-HomeItem _city(String id) => HomeItem(
-  id: id,
-  type: HomeCardType.destination,
-  title: 'Lisbon$id',
-  subtitle: 'Portugal',
-  metadata: const <String, dynamic>{'country': 'Portugal'},
 );
 
 /// The Home "Stays Near You" rail, wired exactly as the Home page wires it.

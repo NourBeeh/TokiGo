@@ -134,7 +134,7 @@ void main() {
       final service = LocationPermissionService(
         openAppSettings: () async {
           opened = true;
-          return Future.value();
+          return Future.value(true);
         },
       );
       await service.openSettings();
@@ -146,7 +146,7 @@ void main() {
       final service = LocationPermissionService(
         openLocationSettings: () async {
           opened = true;
-          return Future.value();
+          return Future.value(true);
         },
       );
       await service.openLocationSettings();

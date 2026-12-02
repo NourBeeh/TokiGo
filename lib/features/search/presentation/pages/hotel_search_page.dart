@@ -881,34 +881,6 @@ class _HotelSearchPageState extends ConsumerState<HotelSearchPage> {
     );
   }
 
-  Widget _buildGuestsRow(AppLocalizations l10n) {
-    return SearchStepperInput(
-      icon: Icons.people_outline_rounded,
-      label: l10n.hotelGuestsCount(_guests),
-      count: _guests,
-      onDecrement: () => setState(() {
-        if (_guests > 1) _guests--;
-      }),
-      onIncrement: () => setState(() {
-        if (_guests < 12) _guests++;
-      }),
-    );
-  }
-
-  Widget _buildRoomsRow(AppLocalizations l10n) {
-    return SearchStepperInput(
-      icon: Icons.meeting_room_outlined,
-      label: l10n.hotelRoomsCount(_rooms),
-      count: _rooms,
-      onDecrement: () => setState(() {
-        if (_rooms > 1) _rooms--;
-      }),
-      onIncrement: () => setState(() {
-        if (_rooms < 8) _rooms++;
-      }),
-    );
-  }
-
   // ── Results ─────────────────────────────────────────────────────────────
   Widget _buildResults(
     HotelSearchState state,

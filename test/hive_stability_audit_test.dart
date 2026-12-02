@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 
 import 'package:hive/hive.dart';
@@ -32,9 +31,6 @@ void main() {
 
       // Open the box before passing to HiveOfflineCache
       final testBox = await Hive.openBox<Map>('test');
-      if (testBox == null) {
-        fail('Box was not opened');
-      }
       cache = HiveOfflineCache(testBox);
     });
 
@@ -43,9 +39,6 @@ void main() {
         // Tests pass an already-open Box<Map>, not a box name.
         // Use eager Box for this test (has get method)
         final testBox = await Hive.openBox<Map>('init_test');
-        if (testBox == null) {
-          fail('Box was not found');
-        }
         expect(
             () => HiveOfflineCache(testBox), returnsNormally);
         await testBox.close();
@@ -75,9 +68,6 @@ void main() {
         final deferred = DeferredOfflineCache();
         // Use eager Box for realCache (has OfflineCache-compatible read method)
         final realBox = await Hive.openBox<Map>('attach_test');
-        if (realBox == null) {
-          fail('Box was not found');
-        }
         await deferred.attach(HiveOfflineCache(realBox));
         expect(deferred.isAttached, isTrue);
         expect(deferred.ready, completes);
@@ -233,9 +223,6 @@ void main() {
 
         // Attach to real cache using eager Box
         final realBox = await Hive.openBox<Map>('concurrent_attach_test');
-        if (realBox == null) {
-          fail('Box was not found');
-        }
         final realCache = HiveOfflineCache(realBox);
         await deferred.attach(realCache);
 
@@ -261,9 +248,6 @@ void main() {
 
         // Re-open the box in the same Hive instance
         final reopenedBox = await Hive.openBox<Map>('test');
-        if (reopenedBox == null) {
-          fail('Box was not found after reopen');
-        }
 
         // Write another key to verify the box is still working
         await reopenedBox.put('reopen_test', <String, dynamic>{'reopened': true});

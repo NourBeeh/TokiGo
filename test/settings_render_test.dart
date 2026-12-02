@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tokigo/core/theme/app_theme.dart';
 import 'package:tokigo/features/profile/presentation/pages/settings_page.dart';
 import 'package:tokigo/l10n/app_localizations.dart';
-import 'package:tokigo/shared/providers/locale_provider.dart';
 import 'package:tokigo/shared/providers/theme_provider.dart';
 
 void main() {

@@ -21,7 +21,6 @@ class HotelAmenitiesStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     final visible = amenities
         .map((a) => a.trim())
         .where((a) => a.isNotEmpty)
@@ -56,7 +55,6 @@ class _AmenityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     final typography = AppTypography.forLight();
     return Column(
       children: <Widget>[

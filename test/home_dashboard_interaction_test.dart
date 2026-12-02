@@ -4,51 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:tokigo/core/domain/models/home/home_item.dart';
-import 'package:tokigo/core/domain/models/home/home_section.dart';
-import 'package:tokigo/core/domain/models/home/home_types.dart';
 import 'package:tokigo/core/theme/app_theme.dart';
 import 'package:tokigo/features/home/domain/home_action.dart';
 import 'package:tokigo/features/home/presentation/pages/home_page.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_top_bar.dart';
 import 'package:tokigo/features/home/providers/home_providers.dart';
 import 'package:tokigo/l10n/app_localizations.dart';
-
-/// Dashboard data that is tall enough to scroll but needs no network images.
-List<HomeSection> _sections() => <HomeSection>[
-  HomeSection(
-    id: 'discover',
-    title: 'Discover',
-    layout: HomeSectionLayout.grid,
-    items: const <HomeItem>[
-      HomeItem(
-        id: 'cairo',
-        type: HomeCardType.destination,
-        title: 'Cairo',
-        subtitle: 'Egypt',
-      ),
-    ],
-  ),
-];
-
-List<HomeItem> _recommendedHotels() => const <HomeItem>[
-  HomeItem(
-    id: 'hotel-1',
-    type: HomeCardType.hotel,
-    title: 'Nile Hotel',
-    subtitle: 'Cairo, Egypt',
-    price: 2400,
-    currency: 'EGP',
-  ),
-  HomeItem(
-    id: 'hotel-2',
-    type: HomeCardType.hotel,
-    title: 'Desert Palm',
-    subtitle: 'Luxor, Egypt',
-    price: 1800,
-    currency: 'EGP',
-  ),
-];
 
 /// A repository that serves the dashboard without a real HTTP request.
 Widget _app({

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:tokigo/core/domain/models/home/home_item.dart';
 import 'package:tokigo/core/domain/models/home/home_section.dart';
@@ -13,7 +12,6 @@ import 'package:tokigo/core/theme/app_theme.dart';
 import 'package:tokigo/core/widgets/cards/base_card.dart';
 import 'package:tokigo/core/widgets/cards/overlap_stay_card.dart';
 import 'package:tokigo/features/home/presentation/home_card_dimensions.dart';
-import 'package:tokigo/features/home/presentation/pages/home_page.dart';
 import 'package:tokigo/features/home/presentation/widgets/deal_card.dart';
 import 'package:tokigo/features/home/presentation/widgets/destination_cover_flow_carousel.dart';
 import 'package:tokigo/features/home/presentation/widgets/discovery_product_card.dart';
@@ -22,9 +20,7 @@ import 'package:tokigo/features/home/presentation/widgets/home_card.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_discovery_stay_card.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_section.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_stay_card.dart';
-import 'package:tokigo/features/home/presentation/widgets/home_split_stay_card.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_stays_carousel.dart';
-import 'package:tokigo/features/home/presentation/widgets/nearby_stays_section.dart';
 import 'package:tokigo/l10n/app_localizations.dart';
 
 /// Home's card/skeleton contract.

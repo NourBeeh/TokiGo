@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:tokigo/core/domain/models/offers/flight_offer.dart';
-import 'package:tokigo/core/theme/app_colors.dart';
 import 'package:tokigo/core/theme/tokigo_colors.dart';
 import 'package:tokigo/core/theme/app_radius.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
@@ -24,7 +23,6 @@ class OfferDetailsFlightJourney extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     final typography = AppTypography.forLight();
     final l10n = AppLocalizations.of(context)!;
     final departure = flight.departureTime;
@@ -172,7 +170,6 @@ class _FactChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     final typography = AppTypography.forLight();
     return Container(
       // The CardBadge chip recipe: pill radius, 8/4 padding.

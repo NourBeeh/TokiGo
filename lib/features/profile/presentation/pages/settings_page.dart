@@ -387,8 +387,7 @@ class _SettingsRow extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
-    this.labelColor,
-  });
+  }) : labelColor = null;
 
   /// The 20px glyph at the start of the row. Absent on the destructive row.
   final IconData? icon;

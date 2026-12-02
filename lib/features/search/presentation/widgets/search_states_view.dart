@@ -64,7 +64,6 @@ class SearchStatesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     switch (_state) {
       case _SearchState.loading:
         return Padding(
@@ -137,7 +136,6 @@ class SortChipsRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     // The fade sits at the trailing edge; resolved here because the shader
     // callback runs at paint time, outside the Directionality scope.
     final isRtl = Directionality.of(context) == TextDirection.rtl;

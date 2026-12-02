@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:tokigo/core/domain/models/offers/hotel_offer.dart';
-import 'package:tokigo/core/theme/app_colors.dart';
 import 'package:tokigo/core/theme/tokigo_colors.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/theme/app_typography.dart';
@@ -23,7 +22,6 @@ class OfferDetailsHotelIdentity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     final typography = AppTypography.forLight();
     final l10n = AppLocalizations.of(context)!;
     final rating = hotel.rating;

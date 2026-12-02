@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tokigo/core/ai/ai_assistant_service.dart';
+import 'package:tokigo/core/auth/auth_provider.dart';
 import 'package:tokigo/core/network/api_client.dart';
 import 'package:tokigo/core/network/http_api_client.dart';
 import 'package:tokigo/core/storage/secure_token_storage_provider.dart';
@@ -18,6 +19,8 @@ import 'package:tokigo/features/search/application/providers/hotel_car_providers
 import 'package:tokigo/features/search/application/providers/search_providers.dart'
     show flightSearchControllerProvider;
 import 'package:tokigo/core/storage/offline_cache_providers.dart';
+import 'package:tokigo/features/home/providers/home_providers.dart'
+    show profileRepositoryProvider;
 
 /// 2C-C2 — provider wiring for the full-screen AI conversation page.
 ///
@@ -54,6 +57,18 @@ final aiChatServiceAdapterProvider = Provider<AiAssistantService>((ref) {
 final aiChatHomeMapperProvider = Provider<AiHomeMapper>((ref) {
   return const AiHomeMapper();
 });
+
+/// Loads the signed-in traveller's explicit AI preferences through the
+/// existing profile repository, outside the presentation page.
+final aiChatExplicitPreferencesProvider =
+    FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
+      if (ref.watch(authUserProvider) == null) return null;
+      final profile = await ref
+          .watch(profileRepositoryProvider)
+          .fetchProfile();
+      if (profile?.personalizationEnabled != true) return null;
+      return profile?.explicitPreferences?.toMap();
+    });
 
 /// The conversation page's reactive state — the EXISTING [AiController]
 /// (cache, retry, idle-expiry, rolling cap) driven by the 2C-C2 adapter,

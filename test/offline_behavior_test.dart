@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:tokigo/core/network/api_client.dart';
 import 'package:tokigo/core/network/api_error.dart';
-import 'package:tokigo/core/network/api_result.dart';
 import 'package:tokigo/core/network/http_api_client.dart';
 import 'package:tokigo/core/network/network_status.dart';
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:tokigo/core/domain/models/offers/flight_offer.dart';
 import 'package:tokigo/core/network/image_proxy.dart';
-import 'package:tokigo/core/theme/app_colors.dart';
 import 'package:tokigo/core/theme/tokigo_colors.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/theme/app_typography.dart';
@@ -31,7 +30,6 @@ class OfferDetailsHeroBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     final typography = Theme.of(context).brightness == Brightness.dark
         ? AppTypography.forDark()
         : AppTypography.forLight();
@@ -137,7 +135,6 @@ class _HueFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tc = context.tokigoColors;
     return Container(color: hue.withValues(alpha: 0.85));
   }
 }

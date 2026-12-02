@@ -9,7 +9,6 @@ import 'package:tokigo/core/geo/city_selection.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/domain/models/home/home_item.dart';
 import 'package:tokigo/core/domain/models/home/home_section.dart';
-import 'package:tokigo/core/domain/models/home/home_types.dart';
 import 'package:tokigo/features/home/domain/home_action.dart';
 import 'package:tokigo/features/home/domain/explore_home_section.dart';
 import 'package:tokigo/features/home/domain/promotional_stay.dart';

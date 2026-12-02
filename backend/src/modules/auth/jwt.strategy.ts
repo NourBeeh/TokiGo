@@ -6,6 +6,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
 
+function getAccessSecret(config: ConfigService): string {
+  const secret = config.get<string>('jwt.accessSecret');
+  if (!secret) {
+    throw new Error('JWT access secret is not configured.');
+  }
+  return secret;
+}
+
 export interface JwtPayload {
   sub: string;
   email: string;
@@ -21,7 +29,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: config.get<string>('jwt.accessSecret'),
+      secretOrKey: getAccessSecret(config),
     });
   }
 
