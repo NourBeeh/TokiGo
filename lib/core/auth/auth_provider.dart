@@ -8,6 +8,7 @@ import 'auth_state.dart';
 import 'google_sign_in_service.dart';
 import 'http_auth_repository.dart';
 import 'user_model.dart';
+import 'package:tokigo/features/notifications/application/push_notification_providers.dart';
 
 /// Real HTTP auth repository: NestJS endpoints + OS-backed secure storage.
 ///
@@ -33,9 +34,11 @@ final googleSignInServiceProvider = Provider<GoogleSignInService>((ref) {
 final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
   (ref) {
     final repository = ref.watch(authRepositoryProvider);
+    final pushNotifications = ref.watch(pushNotificationCoordinatorProvider);
     return AuthController(
       repository,
       googleSignInService: ref.watch(googleSignInServiceProvider),
+      beforeLogout: pushNotifications.unregisterBeforeLogout,
     );
   },
 );

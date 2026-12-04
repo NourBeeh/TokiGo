@@ -28,11 +28,14 @@ import { MemoryModule } from './modules/memory/memory.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { DiscoveryModule } from './modules/discovery/discovery.module';
 import { NearbyModule } from './modules/nearby/nearby.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { QueueModule } from './common/queue/queue.module';
+import { AgentsModule } from './modules/agents/agents.module';
 
 @Module({
   imports: [
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 30 }]),
+    AgentsModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [databaseConfig, jwtConfig, googleConfig, meilisearchConfig],
@@ -90,6 +93,7 @@ import { QueueModule } from './common/queue/queue.module';
     BookingsModule,
     DiscoveryModule,
     NearbyModule,
+    NotificationsModule,
     QueueModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

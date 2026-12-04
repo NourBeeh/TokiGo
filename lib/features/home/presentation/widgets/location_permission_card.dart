@@ -6,6 +6,7 @@ import 'package:tokigo/core/geo/city_selection.dart';
 import 'package:tokigo/core/geo/location_permission_providers.dart';
 import 'package:tokigo/core/geo/location_permission_service.dart';
 import 'package:tokigo/core/geo/location_prompt.dart';
+import 'package:tokigo/core/geo/permission_prompt_sheets.dart';
 import 'package:tokigo/core/geo/location_prompt_controller.dart';
 import 'package:tokigo/core/theme/app_radius.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
@@ -31,8 +32,7 @@ class LocationPermissionCard extends ConsumerStatefulWidget {
       _LocationPermissionCardState();
 }
 
-class _LocationPermissionCardState
-    extends ConsumerState<LocationPermissionCard>
+class _LocationPermissionCardState extends ConsumerState<LocationPermissionCard>
     with WidgetsBindingObserver {
   bool _recorded = false;
 
@@ -61,8 +61,9 @@ class _LocationPermissionCardState
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<LocationAccess> accessAsync =
-        ref.watch(locationAccessProvider);
+    final AsyncValue<LocationAccess> accessAsync = ref.watch(
+      locationAccessProvider,
+    );
     final LocationAccess? access = accessAsync.asData?.value;
     final bool hasManualCity = ref.watch(hasManualCityProvider);
     // Watch the persisted prompt state so a dismissal or impression change
@@ -129,9 +130,9 @@ class _LocationPermissionCardState
                 Expanded(
                   child: Text(
                     l10n.locationCardTitle,
-                    style: _bodyStyle(context).copyWith(
-                      color: context.tokigoColors.textPrimary,
-                    ),
+                    style: _bodyStyle(
+                      context,
+                    ).copyWith(color: context.tokigoColors.textPrimary),
                   ),
                 ),
               ],
@@ -141,9 +142,9 @@ class _LocationPermissionCardState
               padding: const EdgeInsetsDirectional.only(start: AppSpacing.xl),
               child: Text(
                 body,
-                style: _captionStyle(context).copyWith(
-                  color: context.tokigoColors.textSecondary,
-                ),
+                style: _captionStyle(
+                  context,
+                ).copyWith(color: context.tokigoColors.textSecondary),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -176,6 +177,9 @@ class _LocationPermissionCardState
   }
 
   Future<void> _enable(BuildContext context, WidgetRef ref) async {
+    final bool allow = await showLocationPermissionPrompt(context);
+    if (!allow || !context.mounted) return;
+
     final LocationPermissionService service = ref.read(
       locationPermissionServiceProvider,
     );
@@ -183,9 +187,7 @@ class _LocationPermissionCardState
     ref.invalidate(locationAccessProvider);
     if (result == LocationAccess.granted) {
       ref.read(geoRefreshProvider.notifier).state++;
-      await ref
-          .read(cityDetectionServiceProvider)
-          .detectIfNeeded(force: true);
+      await ref.read(cityDetectionServiceProvider).detectIfNeeded(force: true);
       return;
     }
     if (!context.mounted) return;

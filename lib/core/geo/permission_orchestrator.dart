@@ -64,15 +64,14 @@ class PermissionState {
         initialized: initialized,
       );
 
-  PermissionState copyWithLocationResolved(bool resolved) =>
-      PermissionState(
-        locationAccess: locationAccess,
-        notificationAccess: notificationAccess,
-        locationExplainerDismissed: locationExplainerDismissed,
-        locationResolved: resolved,
-        notificationRequestShown: notificationRequestShown,
-        initialized: initialized,
-      );
+  PermissionState copyWithLocationResolved(bool resolved) => PermissionState(
+    locationAccess: locationAccess,
+    notificationAccess: notificationAccess,
+    locationExplainerDismissed: locationExplainerDismissed,
+    locationResolved: resolved,
+    notificationRequestShown: notificationRequestShown,
+    initialized: initialized,
+  );
 
   PermissionState copyWithNotificationRequestShown(bool shown) =>
       PermissionState(
@@ -84,15 +83,14 @@ class PermissionState {
         initialized: initialized,
       );
 
-  PermissionState copyWithInitialized(bool initialized) =>
-      PermissionState(
-        locationAccess: locationAccess,
-        notificationAccess: notificationAccess,
-        locationExplainerDismissed: locationExplainerDismissed,
-        locationResolved: locationResolved,
-        notificationRequestShown: notificationRequestShown,
-        initialized: initialized,
-      );
+  PermissionState copyWithInitialized(bool initialized) => PermissionState(
+    locationAccess: locationAccess,
+    notificationAccess: notificationAccess,
+    locationExplainerDismissed: locationExplainerDismissed,
+    locationResolved: locationResolved,
+    notificationRequestShown: notificationRequestShown,
+    initialized: initialized,
+  );
 
   /// A fully reset (uninitialized) state.
   static const PermissionState empty = PermissionState();
@@ -133,9 +131,11 @@ class PermissionOrchestrator {
   }) {
     _state = initialState;
     _locationService = locationService ?? LocationPermissionService();
-    _notificationService = notificationService ?? NotificationPermissionService(
-          status: () => Future.value(PermissionStatus.granted),
-          request: () => Future.value(PermissionStatus.granted),
+    _notificationService =
+        notificationService ??
+        NotificationPermissionService(
+          status: () => Permission.notification.status,
+          request: () => Permission.notification.request(),
           isSupported: () => true,
         );
   }
@@ -177,7 +177,9 @@ class PermissionOrchestrator {
   /// if the user taps "Allow", requests notification permission.
   Future<void> requestNotification() async {
     final access = await _notificationService.request();
-    _state = _state.copyWithNotificationAccess(access);
+    _state = _state
+        .copyWithNotificationAccess(access)
+        .copyWithNotificationRequestShown(true);
   }
 
   /// Private: checks current notification status and asks the user if needed.
@@ -190,7 +192,9 @@ class PermissionOrchestrator {
   /// The dismissal is session-scoped: the OS keeps the real decision, and a
   /// new session may ask again.
   void dismissExplainer() {
-    _state = _state.copyWithLocationExplainerDismissed(true);
+    _state = _state
+        .copyWithLocationExplainerDismissed(true)
+        .copyWithNotificationRequestShown(true);
   }
 
   /// Checks whether the notification explainer should be shown.
@@ -208,8 +212,7 @@ class PermissionOrchestrator {
       !_state.locationExplainerDismissed;
 
   /// The country-resolution step can only happen once location is granted.
-  bool get canResolveCountry =>
-      _state.locationAccess == LocationAccess.granted;
+  bool get canResolveCountry => _state.locationAccess == LocationAccess.granted;
 
   /// Whether the location explainer should be shown (location not granted
   /// and not already dismissed).

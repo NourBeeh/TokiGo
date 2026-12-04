@@ -40,6 +40,7 @@ class AppWordmark extends StatelessWidget {
     this.inkColor,
     this.goColor,
     this.buildPart,
+    this.gapEmOverride,
   });
 
   /// The typography step the mark is sized from. Only its `fontSize` (and the
@@ -55,6 +56,9 @@ class AppWordmark extends StatelessWidget {
 
   /// Optional decorator for each half, used by the animated Home header.
   final WordmarkPartBuilder? buildPart;
+
+  /// Optional surface-specific gap. The Home header joins the two brand halves.
+  final double? gapEmOverride;
 
   /// The logotype's family, whatever the active locale is.
   static const String fontFamily = AppTypography.fontFamily;
@@ -89,7 +93,7 @@ class AppWordmark extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           part(0, 'Toki', ink),
-          SizedBox(width: size * gapEm),
+          SizedBox(width: size * (gapEmOverride ?? gapEm)),
           part(1, 'Go', go),
         ],
       ),

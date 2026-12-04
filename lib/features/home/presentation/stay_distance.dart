@@ -87,6 +87,8 @@ class _Coordinate {
 /// own position is never guessed.
 const Map<String, _Coordinate> _cityCenters = <String, _Coordinate>{
   'cairo': _Coordinate(30.0444, 31.2357),
+  'mansoura': _Coordinate(31.0409, 31.3785),
+  'alexandria': _Coordinate(31.2001, 29.9187),
   'hurghada': _Coordinate(27.2579, 33.8116),
   'sharm el sheikh': _Coordinate(27.9158, 34.3300),
   'luxor': _Coordinate(25.6872, 32.6396),

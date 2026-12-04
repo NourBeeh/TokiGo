@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MaxLength, IsOptional, IsObject, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsIn, IsNotEmpty, IsString, MaxLength, IsOptional, IsObject, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 /** Geolocation coordinates for context-aware AI queries */
@@ -89,6 +89,24 @@ export class AiChatDto {
   @ValidateNested()
   @Type(() => AiContextDto)
   context?: AiContextDto;
+
+  /** Bounded, request-scoped turns; never persisted as a raw transcript. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8)
+  @ValidateNested({ each: true })
+  @Type(() => AiConversationTurnDto)
+  history?: AiConversationTurnDto[];
+}
+
+export class AiConversationTurnDto {
+  @IsIn(['user', 'assistant'])
+  role!: 'user' | 'assistant';
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(500)
+  content!: string;
 }
 
 /**

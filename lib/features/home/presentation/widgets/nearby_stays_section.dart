@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:tokigo/core/domain/models/home/home_item.dart';
-import 'package:tokigo/core/domain/models/home/home_types.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/widgets/section_header.dart';
 import 'package:tokigo/core/ui/app_message_state.dart';
 import 'package:tokigo/features/home/domain/promotional_stay.dart';
+import 'package:tokigo/features/home/domain/promotional_stay_mapper.dart'
+    as stay_mapper;
 import 'package:tokigo/features/home/presentation/home_card_dimensions.dart';
 import 'package:tokigo/features/home/presentation/nearby_stays_controller.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_stays_carousel.dart';
@@ -56,30 +57,7 @@ class NearbyStaysSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.lg,
-            AppSpacing.xl,
-            AppSpacing.lg,
-            AppSpacing.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              SectionHeader(
-                title: l10n.homeStaysTitle,
-                titleStyle: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (state.radiusKm != null)
-                Text(
-                  l10n.homeNearbyRadius(state.radiusKm!.round().toString()),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-            ],
-          ),
-        ),
+        SectionHeader(title: l10n.homeStaysTitle),
         HomeStaysCarousel(
           items: <HomeItem>[
             for (final PromotionalStay stay in state.stays)
@@ -87,7 +65,8 @@ class NearbyStaysSection extends StatelessWidget {
           ],
           splitLayout: false,
           photoAspectRatio: HomeCardDimensions.destinationMediaAspectRatio,
-          showHeartPlatter: false,
+          showHeartPlatter: true,
+          immersiveStayCard: true,
           viewportFraction: HomeCardDimensions.destinationViewportFraction,
           cardHeightBuilder: HomeStaysCarousel.tallCardHeightFor,
           onItemTap: onStayTap == null
@@ -101,20 +80,6 @@ class NearbyStaysSection extends StatelessWidget {
                   onStayTap!(stay);
                 },
         ),
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            0,
-          ),
-          child: Text(
-            l10n.homeNearbyPromotionalNote,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
         const SizedBox(height: AppSpacing.md),
       ],
     );
@@ -127,32 +92,7 @@ class NearbyStaysSection extends StatelessWidget {
 /// the live-price verification hint. The metadata carries the REAL distance
 /// from the traveller's location, the coordinates and the searched window.
 HomeItem promotionalStayToHomeItem(PromotionalStay stay) {
-  return HomeItem(
-    id: stay.hotelId,
-    type: HomeCardType.hotel,
-    title: stay.hotelName,
-    subtitle: <String>[
-      stay.city,
-      stay.country,
-    ].where((String part) => part.isNotEmpty).join(', '),
-    imageUrl: stay.image,
-    price: stay.promotionalMinimumPrice,
-    currency: stay.currency,
-    rating: stay.rating,
-    reviewCount: stay.reviewCount,
-    metadata: <String, dynamic>{
-      'city': stay.city,
-      'country': stay.country,
-      'latitude': stay.latitude,
-      'longitude': stay.longitude,
-      'distanceToCenter': stay.distanceKm,
-      'promotional': true,
-      'providerId': stay.provider,
-      'locationConfidence': stay.locationConfidence,
-      'searchedFromDate': stay.searchedFromDate,
-      'searchedToDate': stay.searchedToDate,
-    },
-  );
+  return stay_mapper.promotionalStayToHomeItem(stay);
 }
 
 class _NearbyStaysMessage extends StatelessWidget {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "729120633194",
+    "project_id": "tokigo-e811c",
+    "storage_bucket": "tokigo-e811c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:729120633194:android:a7f308df93aad77c13f513",
+        "android_client_info": {
+          "package_name": "com.tokigo.tokigo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCyM0VfCu5xRYRkU59GoVR3a77J03D-pYg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

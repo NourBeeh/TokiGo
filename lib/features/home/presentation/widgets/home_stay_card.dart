@@ -14,6 +14,8 @@ import 'package:tokigo/features/home/presentation/stay_distance.dart';
 import 'package:tokigo/features/home/presentation/widgets/cached_hotel_image.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_split_stay_card.dart';
 import 'package:tokigo/features/home/providers/home_providers.dart';
+import 'package:tokigo/features/home/domain/promotional_stay.dart';
+import 'package:tokigo/features/profile/application/promotional_wishlist_controller.dart';
 import 'package:tokigo/features/profile/application/wishlist_controller.dart';
 import 'package:tokigo/features/search/domain/stay_price.dart';
 import 'package:tokigo/l10n/app_localizations.dart';
@@ -31,6 +33,7 @@ class HomeStayCard extends ConsumerWidget {
     this.aspectRatio = 4 / 3,
     this.splitLayout = false,
     this.showHeartPlatter = true,
+    this.immersiveHeader = false,
     this.loading = false,
   });
 
@@ -42,6 +45,7 @@ class HomeStayCard extends ConsumerWidget {
     this.aspectRatio = 4 / 3,
     this.splitLayout = false,
     this.showHeartPlatter = true,
+    this.immersiveHeader = false,
   }) : item = const HomeItem(id: '', type: HomeCardType.hotel, title: ''),
        onTap = null,
        loading = true;
@@ -67,6 +71,9 @@ class HomeStayCard extends ConsumerWidget {
   /// draws the heart directly on the photo.
   final bool showHeartPlatter;
 
+  /// Full-bleed media header with its review score over the photo.
+  final bool immersiveHeader;
+
   /// Skeleton state — same geometry, no data. The card delegates to
   /// [OverlapStayCard]'s loading state, so the placeholder is the same card.
   final bool loading;
@@ -85,6 +92,8 @@ class HomeStayCard extends ConsumerWidget {
         margin: margin,
         aspectRatio: aspectRatio,
         semanticsLabel: l10n?.hotelLoading ?? 'Loading hotel',
+        fullBleedMedia: immersiveHeader,
+        ratingOnMedia: immersiveHeader,
       );
     }
     final String city = (item.metadata['city'] ?? '').toString().trim();
@@ -94,6 +103,7 @@ class HomeStayCard extends ConsumerWidget {
       country,
     ].where((String part) => part.isNotEmpty).join(', ');
     final HotelOffer? offer = hotelOfferFromHomeStay(item);
+    final PromotionalStay? promotionalStay = _promotionalStay(item.metadata);
 
     // The provider quotes a stay total. The card labels a per-night figure
     // only when it can be derived from the offer's own window — never by
@@ -135,9 +145,12 @@ class HomeStayCard extends ConsumerWidget {
           item.metadata['long'],
     );
 
-    final bool isSaved = offer == null
-        ? false
-        : ref.watch(wishlistProvider).any((HotelOffer o) => o.id == offer.id);
+    final bool isSaved = offer != null
+        ? ref.watch(wishlistProvider).any((HotelOffer o) => o.id == offer.id)
+        : promotionalStay != null &&
+              ref
+                  .watch(promotionalWishlistProvider)
+                  .any((stay) => stay.hotelId == promotionalStay.hotelId);
 
     // A review average is shown ONLY when real review data backs it: a score
     // with no review count is never displayed (and never invented).
@@ -153,7 +166,11 @@ class HomeStayCard extends ConsumerWidget {
 
     final VoidCallback? openStay = _openStay(context, offer: offer, city: city);
     final ValueChanged<bool>? toggleFavorite = offer == null
-        ? null
+        ? promotionalStay == null
+              ? null
+              : (bool saved) => ref
+                    .read(promotionalWishlistProvider.notifier)
+                    .setSaved(promotionalStay, saved)
         : (bool saved) =>
               ref.read(wishlistProvider.notifier).setSaved(offer, saved);
     final bool enabled = onTap != null || offer != null || city.isNotEmpty;
@@ -210,12 +227,15 @@ class HomeStayCard extends ConsumerWidget {
       amountText: amountText,
       currency: currency,
       unit: unit,
+      starClass: starClass,
       enabled: enabled,
       margin: margin,
       aspectRatio: aspectRatio,
       isFavorite: isSaved,
       onFavorite: toggleFavorite,
       showHeartPlatter: showHeartPlatter,
+      fullBleedMedia: immersiveHeader,
+      ratingOnMedia: immersiveHeader,
       // Owner decision (2026-10-25): the stay opens ITSELF. Sending the
       // traveller to a city search hid the hotel they had just tapped.
       onTap: onTap ?? openStay,
@@ -247,6 +267,16 @@ class HomeStayCard extends ConsumerWidget {
     if (value is num) return value.toDouble();
     if (value is String) return double.tryParse(value.trim());
     return null;
+  }
+
+  static PromotionalStay? _promotionalStay(Map<String, dynamic> metadata) {
+    final value = metadata['promotionalStay'];
+    if (value is! Map) return null;
+    return PromotionalStay.tryParse(
+      Map<String, dynamic>.from(
+        value.map((key, entry) => MapEntry(key.toString(), entry)),
+      ),
+    );
   }
 }
 

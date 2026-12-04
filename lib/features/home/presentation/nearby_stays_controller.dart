@@ -120,11 +120,13 @@ class NearbyStaysController extends StateNotifier<NearbyStaysState> {
   NearbyStaysController(
     this.repository, {
     Future<UserLocation?> Function()? location,
+    Future<void> Function()? prepareLocation,
     CityOption? Function()? manualCity,
     CityOption? Function()? automaticCity,
     String Function()? languageCode,
     String? Function()? currencyCode,
   }) : _location = location,
+       _prepareLocation = prepareLocation,
        _manualCity = manualCity,
        _automaticCity = automaticCity,
        _languageCode = languageCode,
@@ -135,6 +137,7 @@ class NearbyStaysController extends StateNotifier<NearbyStaysState> {
 
   final HomeRepository repository;
   final Future<UserLocation?> Function()? _location;
+  final Future<void> Function()? _prepareLocation;
   final CityOption? Function()? _manualCity;
   final CityOption? Function()? _automaticCity;
   final String Function()? _languageCode;
@@ -166,6 +169,16 @@ class NearbyStaysController extends StateNotifier<NearbyStaysState> {
   ///  4. nothing — the backend answers `locationRequired`.
   Future<({CityOption? city, UserLocation? location})> _resolveCenter() async {
     final CityOption? manual = _manualCity?.call();
+    if (manual == null) {
+      // Resolve the automatic GPS/IP city before the first Nearby request.
+      // Without this, Home can send a no-location request while background
+      // detection is still in flight.
+      try {
+        await _prepareLocation?.call();
+      } catch (_) {
+        // Detection is best effort; continue with whatever center is available.
+      }
+    }
     final CityOption? automatic = _automaticCity?.call();
     UserLocation? location;
     if (manual == null) {

@@ -92,12 +92,17 @@ class ProfilePage extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         if (GoogleAuthConfig.isConfigured)
-                          AppButton(
-                            label: l10n.continueWithGoogle,
-                            leadingIcon: Icons.g_mobiledata,
-                            onPressed: () => ref
-                                .read(authControllerProvider.notifier)
-                                .signInWithGoogle(),
+                          Align(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 300),
+                              child: AppButton(
+                                label: l10n.continueWithGoogle,
+                                leadingIcon: Icons.g_mobiledata,
+                                onPressed: () => ref
+                                    .read(authControllerProvider.notifier)
+                                    .signInWithGoogle(),
+                              ),
+                            ),
                           ),
                       ],
                     ),

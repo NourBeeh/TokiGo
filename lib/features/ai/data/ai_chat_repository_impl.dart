@@ -38,6 +38,7 @@ class AiChatRepositoryImpl implements AiChatRepository {
     AiQueryContext? context,
     RequestToken? token,
     Duration? timeout,
+    List<Map<String, String>>? conversationHistory,
   }) async {
     // Client-side contract guard — fails fast, never a network round-trip.
     final trimmed = prompt.trim();
@@ -59,6 +60,15 @@ class AiChatRepositoryImpl implements AiChatRepository {
     // storage (the same one ProfileRepository uses).
     final accessToken = await _tokenStorage.getAccessToken();
     final authenticated = accessToken != null && accessToken.isNotEmpty;
+    if (authenticated && conversationHistory != null) {
+      body['history'] = conversationHistory
+          .where(
+            (turn) =>
+                (turn['role'] == 'user' || turn['role'] == 'assistant') &&
+                (turn['content']?.trim().isNotEmpty ?? false),
+          )
+          .toList(growable: false);
+    }
 
     final result = await _client.post<Map<String, dynamic>>(
       authenticated ? _chatPath : _queryPath,

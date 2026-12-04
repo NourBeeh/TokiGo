@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +45,7 @@ Future<OfflineCache?> _openCache() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _initializeFirebase();
   // Enable edge-to-edge on Android/iOS and allow insets to be handled manually.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
@@ -100,6 +103,21 @@ void main() async {
       );
     }),
   );
+}
+
+Future<void> _initializeFirebase() async {
+  try {
+    await Firebase.initializeApp();
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+  } on FirebaseException catch (error, stackTrace) {
+    debugPrint('TokiGo: Firebase initialization failed — $error');
+    if (kDebugMode) debugPrintStack(stackTrace: stackTrace);
+  }
 }
 
 /// Reads the persisted theme mode.

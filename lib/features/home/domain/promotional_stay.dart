@@ -28,6 +28,7 @@ class PromotionalStay {
     this.image,
     this.rating,
     this.reviewCount,
+    this.starClass,
   });
 
   final String hotelId;
@@ -40,6 +41,7 @@ class PromotionalStay {
   final double distanceKm;
   final double? rating;
   final int? reviewCount;
+  final int? starClass;
   final double promotionalMinimumPrice;
   final String currency;
   final String searchedFromDate;
@@ -64,6 +66,7 @@ class PromotionalStay {
     'distanceKm': distanceKm,
     'rating': rating,
     'reviewCount': reviewCount,
+    'starClass': starClass,
     'promotionalMinimumPrice': promotionalMinimumPrice,
     'currency': currency,
     'searchedFromDate': searchedFromDate,
@@ -116,6 +119,7 @@ class PromotionalStay {
       distanceKm: distanceKm,
       rating: _number(map['rating']),
       reviewCount: _integer(map['reviewCount']),
+      starClass: _integer(map['starClass']),
       promotionalMinimumPrice: price,
       currency: currency,
       searchedFromDate: map['searchedFromDate']?.toString() ?? '',

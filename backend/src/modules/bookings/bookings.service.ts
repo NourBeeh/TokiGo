@@ -36,6 +36,7 @@ import {
   ProviderOperation,
   ProviderOperationStatus,
 } from '../../database/entities/provider-operation.entity';
+import { NotificationsAgent } from '../notifications/notifications.agent';
 
 /** Wire shape of the price-change confirmation, bound to the exact offer. */
 export interface PriceChangeSummary {
@@ -184,6 +185,8 @@ export class BookingsService {
     @Optional()
     @InjectRepository(PaymentAttempt)
     private readonly paymentAttempts?: Repository<PaymentAttempt>,
+    @Optional()
+    private readonly pushNotifications?: NotificationsAgent,
   ) {}
 
   async prepare(userId: string, dto: PrepareBookingDto): Promise<BookingResponse> {
@@ -861,6 +864,7 @@ export class BookingsService {
         },
       };
       const saved = await this.bookings.save(booking);
+      await this.pushNotifications?.sendBookingStatus(saved);
 
       await this.completeProviderOperation(
         operation?.id,
@@ -988,6 +992,7 @@ export class BookingsService {
       },
     };
     const saved = await this.bookings.save(booking);
+    await this.pushNotifications?.sendBookingStatus(saved);
     await this.auditBooking('booking.reconciliation.not_found', adminUserId, booking, {
       bookingId: booking.id,
       providerId: booking.providerId,
@@ -1163,7 +1168,9 @@ export class BookingsService {
       );
     }
     booking.status = 'cancelled';
-    return this.toResponse(await this.bookings.save(booking));
+    const saved = await this.bookings.save(booking);
+    await this.pushNotifications?.sendBookingStatus(saved);
+    return this.toResponse(saved);
   }
 
   // ------------------------------------------------------------------
@@ -1674,6 +1681,7 @@ export class BookingsService {
         booking.paymentAttemptId = null;
         booking.paymentStatus = 'unverified';
         booking.consumedAt = null;
+        await this.pushNotifications?.sendBookingStatus(booking);
       }
     } catch {
       // Persisting the failure must never mask the original error.
@@ -1853,7 +1861,9 @@ export class BookingsService {
         retryable: false,
       },
     };
-    return this.toResponse(await this.bookings.save(booking));
+    const saved = await this.bookings.save(booking);
+    await this.pushNotifications?.sendBookingStatus(saved);
+    return this.toResponse(saved);
   }
 
   /**
@@ -1944,7 +1954,8 @@ export class BookingsService {
       },
     };
     try {
-      await this.bookings.save(booking);
+      const saved = await this.bookings.save(booking);
+      await this.pushNotifications?.sendBookingStatus(saved);
     } catch {
       // If this write is lost, the row stays `confirming`, which still blocks
       // every retry. Never reopen the key because persistence failed.

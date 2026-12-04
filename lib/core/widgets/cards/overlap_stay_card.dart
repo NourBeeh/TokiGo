@@ -50,6 +50,9 @@ class OverlapStayCard extends StatelessWidget {
     this.aspectRatio = 4 / 3,
     this.heartSize = 40,
     this.showHeartPlatter = true,
+    this.fullBleedMedia = false,
+    this.ratingOnMedia = false,
+    this.starClass,
     this.loading = false,
   });
 
@@ -60,6 +63,8 @@ class OverlapStayCard extends StatelessWidget {
     this.margin,
     this.semanticsLabel = 'Loading',
     this.aspectRatio = 4 / 3,
+    this.fullBleedMedia = false,
+    this.ratingOnMedia = false,
   }) : media = const SizedBox.shrink(),
        title = '',
        amountText = '',
@@ -76,6 +81,7 @@ class OverlapStayCard extends StatelessWidget {
        enabled = false,
        heartSize = 40,
        showHeartPlatter = true,
+       starClass = null,
        loading = true;
 
   /// The photo alone — the heart is drawn by this card on top of it. In the
@@ -120,9 +126,17 @@ class OverlapStayCard extends StatelessWidget {
   /// card turns it off (the heart sits directly on the photo).
   final bool showHeartPlatter;
 
+  /// Removes the photo inset and rounds only the card's top image corners.
+  final bool fullBleedMedia;
+
+  /// Moves the real review score from the information sheet onto the image.
+  final bool ratingOnMedia;
+
+  /// Provider hotel class, when available (separate from guest rating).
+  final int? starClass;
+
   /// Skeleton state — same geometry, no data. See the class comment.
   final bool loading;
-
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +173,9 @@ class OverlapStayCard extends StatelessWidget {
                 isFavorite: isFavorite,
                 heartSize: heartSize,
                 showHeartPlatter: showHeartPlatter,
+                fullBleedMedia: fullBleedMedia,
+                ratingOnMedia: ratingOnMedia,
+                starClass: starClass,
                 title: title,
                 rating: rating,
                 reviewCount: reviewCount,
@@ -179,6 +196,9 @@ class OverlapStayCard extends StatelessWidget {
               isFavorite: isFavorite,
               heartSize: heartSize,
               showHeartPlatter: showHeartPlatter,
+              fullBleedMedia: fullBleedMedia,
+              ratingOnMedia: ratingOnMedia,
+              starClass: starClass,
               title: title,
               rating: rating,
               reviewCount: reviewCount,
@@ -217,6 +237,9 @@ class _StayBody extends StatelessWidget {
     required this.isFavorite,
     required this.heartSize,
     required this.showHeartPlatter,
+    required this.fullBleedMedia,
+    required this.ratingOnMedia,
+    required this.starClass,
     required this.title,
     required this.rating,
     required this.reviewCount,
@@ -235,6 +258,9 @@ class _StayBody extends StatelessWidget {
   final bool isFavorite;
   final double heartSize;
   final bool showHeartPlatter;
+  final bool fullBleedMedia;
+  final bool ratingOnMedia;
+  final int? starClass;
   final String title;
   final double? rating;
   final int? reviewCount;
@@ -252,35 +278,19 @@ class _StayBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // The reference card keeps a white margin around the photo and rounds
-        // the image itself, so the photo sits inside the card's own surface.
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            child: AspectRatio(
-              aspectRatio: aspectRatio,
-              child: Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  if (loading) CardSkeleton.image() else media,
-                  // Overlays are data-driven: they never appear in the skeleton.
-                  if (onFavorite != null)
-                    PositionedDirectional(
-                      top: AppSpacing.sm,
-                      end: AppSpacing.sm,
-                      child: CardFavorite(
-                        value: isFavorite,
-                        onChanged: onFavorite,
-                        size: heartSize,
-                        onImage: true,
-                        showPlatter: showHeartPlatter,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+        _StayMedia(
+          loading: loading,
+          aspectRatio: aspectRatio,
+          media: media,
+          onFavorite: onFavorite,
+          isFavorite: isFavorite,
+          heartSize: heartSize,
+          showHeartPlatter: showHeartPlatter,
+          fullBleedMedia: fullBleedMedia,
+          ratingOnMedia: ratingOnMedia,
+          rating: rating,
+          reviewCount: reviewCount,
+          starClass: starClass,
         ),
         _StaySheet(
           loading: loading,
@@ -296,6 +306,109 @@ class _StayBody extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class _StayMedia extends StatelessWidget {
+  const _StayMedia({
+    required this.loading,
+    required this.aspectRatio,
+    required this.media,
+    required this.onFavorite,
+    required this.isFavorite,
+    required this.heartSize,
+    required this.showHeartPlatter,
+    required this.fullBleedMedia,
+    required this.ratingOnMedia,
+    required this.rating,
+    required this.reviewCount,
+    required this.starClass,
+  });
+
+  final bool loading;
+  final double aspectRatio;
+  final Widget media;
+  final ValueChanged<bool>? onFavorite;
+  final bool isFavorite;
+  final double heartSize;
+  final bool showHeartPlatter;
+  final bool fullBleedMedia;
+  final bool ratingOnMedia;
+  final double? rating;
+  final int? reviewCount;
+  final int? starClass;
+
+  @override
+  Widget build(BuildContext context) {
+    final BorderRadius radius = fullBleedMedia
+        ? BorderRadius.vertical(top: Radius.circular(AppRadius.lg))
+        : BorderRadius.circular(AppRadius.lg);
+    final bool hasScore =
+        !loading &&
+        ratingOnMedia &&
+        (starClass != null || (rating != null && (reviewCount ?? 0) > 0));
+    final String score = starClass != null
+        ? '$starClass'
+        : rating?.toStringAsFixed(1) ?? '';
+
+    final Widget photo = ClipRRect(
+      borderRadius: radius,
+      child: AspectRatio(
+        aspectRatio: aspectRatio,
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            if (loading) CardSkeleton.image() else media,
+            if (hasScore)
+              PositionedDirectional(
+                start: AppSpacing.md,
+                bottom: AppSpacing.md,
+                child: CardGlass(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.sm,
+                    AppSpacing.xs,
+                    AppSpacing.md,
+                    AppSpacing.xs,
+                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        Icons.star_rounded,
+                        size: 16,
+                        color: context.tokigoColors.starFill,
+                      ),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Text(
+                        score,
+                        style: AppTypography.forLight().captionSemibold
+                            .copyWith(color: context.tokigoColors.textPrimary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (!loading && onFavorite != null)
+              PositionedDirectional(
+                top: AppSpacing.sm,
+                end: AppSpacing.sm,
+                child: CardFavorite(
+                  value: isFavorite,
+                  onChanged: onFavorite,
+                  size: heartSize,
+                  onImage: true,
+                  showPlatter: showHeartPlatter,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    return fullBleedMedia
+        ? photo
+        : Padding(padding: const EdgeInsets.all(AppSpacing.sm), child: photo);
   }
 }
 
@@ -359,59 +472,37 @@ class _StaySheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: loading
-                    ? CardSkeleton.title(
-                        width: _titleWidth,
-                        height: _titleHeight,
-                      )
-                    : Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.forLight().bodyLargeMedium
-                            .copyWith(
-                              color: context.tokigoColors.textPrimary,
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
-                            ),
-                      ),
+          if (loading)
+            CardSkeleton.title(width: _titleWidth, height: _titleHeight)
+          else
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.forLight().bodyLargeMedium.copyWith(
+                color: context.tokigoColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
               ),
-              if (showPrice) ...<Widget>[
-                const SizedBox(width: AppSpacing.md),
-                loading
-                    ? CardSkeleton.price(
-                        width: _priceWidth,
-                        height: _priceHeight,
-                      )
-                    : _StayPriceBlock(
-                        amountText: amountText,
-                        currency: currency,
-                        unit: unit,
-                      ),
-              ],
-            ],
-          ),
-          if (showLocation || showDistance) ...<Widget>[
-            const SizedBox(height: AppSpacing.xs),
-            if (loading)
-              CardSkeleton.text(width: _locationWidth, height: _locationHeight)
-            else
-              _StayMetaRow(
-                location: location,
-                onLocationTap: onLocationTap,
-                distanceText: distanceText,
-              ),
-          ],
+            ),
           if (showRating) ...<Widget>[
             const SizedBox(height: AppSpacing.xxs),
             if (loading)
               CardSkeleton.text(width: _ratingWidth, height: _ratingHeight)
             else
-              StayRatingLine(rating: rating!, reviewCount: reviewCount),
+              StayRatingLine(rating: rating!, reviewCount: null),
+          ],
+          if (showLocation || showDistance || showPrice) ...<Widget>[
+            const SizedBox(height: AppSpacing.xs),
+            _StayMetaRow(
+              loading: loading,
+              location: location,
+              onLocationTap: onLocationTap,
+              distanceText: distanceText,
+              amountText: amountText,
+              currency: currency,
+              unit: unit,
+            ),
           ],
         ],
       ),
@@ -419,33 +510,73 @@ class _StaySheet extends StatelessWidget {
   }
 }
 
-/// The location + distance line: a pin, the place, then the distance — one row,
-/// as in the reference card.
+/// Location sits above a shared row for distance and price.
 class _StayMetaRow extends StatelessWidget {
   const _StayMetaRow({
+    required this.loading,
     required this.location,
     required this.onLocationTap,
     required this.distanceText,
+    required this.amountText,
+    required this.currency,
+    required this.unit,
   });
 
+  final bool loading;
   final String? location;
   final VoidCallback? onLocationTap;
   final String? distanceText;
+  final String amountText;
+  final String currency;
+  final String? unit;
 
   @override
   Widget build(BuildContext context) {
     final String? place = location;
     final String? distance = distanceText;
-    if (place == null) {
-      return Row(
+    final bool showDistance = loading || distance != null;
+    final bool showPrice = loading || amountText.isNotEmpty;
+
+    if (loading) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(
-            Icons.near_me_outlined,
-            size: 13,
-            color: context.tokigoColors.textTertiary,
+          CardSkeleton.text(width: _StaySheet._locationWidth, height: 17),
+          const SizedBox(height: AppSpacing.xxs),
+          Row(
+            children: <Widget>[
+              if (showDistance)
+                Expanded(
+                  child: CardSkeleton.text(
+                    width: 110,
+                    height: _StaySheet._locationHeight,
+                  ),
+                ),
+              if (showDistance && showPrice)
+                const SizedBox(width: AppSpacing.sm),
+              if (showPrice)
+                CardSkeleton.price(
+                  width: _StaySheet._priceWidth,
+                  height: _StaySheet._priceHeight,
+                ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.xxs),
-          Text(
+        ],
+      );
+    }
+
+    final Widget distanceLine = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Icon(
+          Icons.near_me_outlined,
+          size: 13,
+          color: context.tokigoColors.textTertiary,
+        ),
+        const SizedBox(width: AppSpacing.xxs),
+        Flexible(
+          child: Text(
             distance ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -453,32 +584,33 @@ class _StayMetaRow extends StatelessWidget {
               color: context.tokigoColors.textTertiary,
             ),
           ),
-        ],
-      );
-    }
-    return Row(
-      children: <Widget>[
-        Expanded(
-          flex: 2,
-          child: StayLocationLine(text: place, onTap: onLocationTap),
         ),
-        if (distance != null) ...<Widget>[
-          const SizedBox(width: AppSpacing.sm),
-          Icon(
-            Icons.near_me_outlined,
-            size: 13,
-            color: context.tokigoColors.textTertiary,
-          ),
-          const SizedBox(width: AppSpacing.xxs),
-          Flexible(
-            child: Text(
-              distance,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.forLight().caption.copyWith(
-                color: context.tokigoColors.textTertiary,
-              ),
-            ),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (place != null) StayLocationLine(text: place, onTap: onLocationTap),
+        if (showDistance || showPrice) ...<Widget>[
+          if (place != null) const SizedBox(height: AppSpacing.xxs),
+          Row(
+            mainAxisSize: MainAxisSize.max,
+            children: <Widget>[
+              if (distance != null)
+                Expanded(child: distanceLine)
+              else if (showPrice)
+                const Spacer(),
+              if (distance != null && showPrice)
+                const SizedBox(width: AppSpacing.sm),
+              if (showPrice)
+                _StayPriceBlock(
+                  amountText: amountText,
+                  currency: currency,
+                  unit: unit,
+                ),
+            ],
           ),
         ],
       ],
@@ -486,8 +618,7 @@ class _StayMetaRow extends StatelessWidget {
   }
 }
 
-/// The right-aligned price block: the amount (with its currency) on top and the
-/// per-night unit beneath it.
+/// A compact price group placed opposite the stay details.
 class _StayPriceBlock extends StatelessWidget {
   const _StayPriceBlock({
     required this.amountText,
@@ -502,47 +633,53 @@ class _StayPriceBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final typography = AppTypography.forLight();
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final String? unit = this.unit;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    final String currencyLabel =
+        currency.toUpperCase() == 'EGP' &&
+            Localizations.localeOf(context).languageCode == 'ar'
+        ? 'جنيه'
+        : currency;
+    return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: <Widget>[
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: <Widget>[
-            Text(
-              amountText,
-              maxLines: 1,
-              style: typography.titleMedium.copyWith(
-                color: context.tokigoColors.textPrimary,
-                fontWeight: FontWeight.w800,
-                height: 1.05,
-                letterSpacing: -0.3,
-              ),
-            ),
-            if (currency.isNotEmpty) ...<Widget>[
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                currency,
-                style: typography.caption.copyWith(
-                  color: context.tokigoColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ],
+        Text(
+          amountText,
+          maxLines: 1,
+          style: typography.titleMedium.copyWith(
+            color: context.tokigoColors.textPrimary,
+            fontWeight: FontWeight.w800,
+            height: 1.05,
+            letterSpacing: -0.3,
+          ),
         ),
-        if (unit != null)
+        if (currencyLabel.isNotEmpty) ...<Widget>[
+          const SizedBox(width: AppSpacing.xs),
           Text(
-            isRtl ? unit : '/ $unit',
+            currencyLabel,
+            style: typography.caption.copyWith(
+              color: context.tokigoColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+        if (unit != null) ...<Widget>[
+          const SizedBox(width: AppSpacing.xxs),
+          Text(
+            '/',
+            style: typography.caption.copyWith(
+              color: context.tokigoColors.textTertiary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xxs),
+          Text(
+            unit!,
             maxLines: 1,
             style: typography.caption.copyWith(
               color: context.tokigoColors.textTertiary,
             ),
           ),
+        ],
       ],
     );
   }

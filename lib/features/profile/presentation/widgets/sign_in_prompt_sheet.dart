@@ -88,7 +88,10 @@ class _SignInPromptSheetState extends ConsumerState<_SignInPromptSheet> {
     final bool googleReady = GoogleAuthConfig.isConfigured;
 
     final String? errorMessage = switch (auth) {
-      AuthError(:final error) => authFailureMessage(error, action: AuthAction.google),
+      AuthError(:final error) => authFailureMessage(
+        error,
+        action: AuthAction.google,
+      ),
       _ => null,
     };
 
@@ -171,10 +174,15 @@ class _SignInPromptSheetState extends ConsumerState<_SignInPromptSheet> {
                 const SizedBox(height: AppSpacing.md),
               ],
               if (googleReady)
-                AppButton(
-                  label: l10n.continueWithGoogle,
-                  leadingIcon: Icons.g_mobiledata,
-                  onPressed: loading ? null : _signInWithGoogle,
+                Align(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 300),
+                    child: AppButton(
+                      label: l10n.continueWithGoogle,
+                      leadingIcon: Icons.g_mobiledata,
+                      onPressed: loading ? null : _signInWithGoogle,
+                    ),
+                  ),
                 )
               else
                 AppButton(

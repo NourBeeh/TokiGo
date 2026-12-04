@@ -32,6 +32,7 @@ class AiChatServiceAdapter implements AiAssistantService {
     RequestToken? token,
     Duration? timeout,
     AiQueryContext? context,
+    List<Map<String, String>>? conversationHistory,
   }) {
     // The repository owns the endpoint choice (/ai/chat vs /ai/query).
     // The cache policy lives in `AiChatGuestOnlyCache`, which wraps the
@@ -41,6 +42,7 @@ class AiChatServiceAdapter implements AiAssistantService {
       context: context,
       token: token,
       timeout: timeout,
+      conversationHistory: conversationHistory,
     );
   }
 

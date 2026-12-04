@@ -5,6 +5,16 @@ import compression from 'compression';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Express must know which reverse proxies may supply X-Forwarded-For.
+  // Without this, deployed requests resolve to the load balancer's IP and
+  // GeoService cannot infer the traveller's city from their public IP.
+  const trustedProxies = (process.env.TRUSTED_PROXIES ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (trustedProxies.length > 0) {
+    app.getHttpAdapter().getInstance().set('trust proxy', trustedProxies);
+  }
   // Every JSON payload above 1KB is gzipped. A hotel search response is
   // ~140KB raw and ~15KB compressed — the single cheapest win on mobile data.
   app.use(compression({ threshold: 1024 }));

@@ -32,6 +32,7 @@ class HomeStaysCarousel extends StatelessWidget {
     this.splitLayout = false,
     this.photoAspectRatio = HomeStaysCarousel.mediaAspectRatio,
     this.showHeartPlatter = true,
+    this.immersiveStayCard = false,
     this.loading = false,
     this.cardHeightBuilder,
   });
@@ -69,6 +70,9 @@ class HomeStaysCarousel extends StatelessWidget {
 
   /// Whether the favourite heart draws its white disc platter.
   final bool showHeartPlatter;
+
+  /// Full-bleed photo header and image rating used by Nearby Stays.
+  final bool immersiveStayCard;
 
   /// Skeleton state — the SAME rail with placeholder cards.
   ///
@@ -200,6 +204,7 @@ class HomeStaysCarousel extends StatelessWidget {
                     aspectRatio: photoAspectRatio,
                     splitLayout: splitLayout,
                     showHeartPlatter: showHeartPlatter,
+                    immersiveHeader: immersiveStayCard,
                   )
                 : itemBuilder?.call(context, items[index]) ??
                       HomeStayCard(
@@ -208,6 +213,7 @@ class HomeStaysCarousel extends StatelessWidget {
                         aspectRatio: photoAspectRatio,
                         splitLayout: splitLayout,
                         showHeartPlatter: showHeartPlatter,
+                        immersiveHeader: immersiveStayCard,
                         onTap: onItemTap == null
                             ? null
                             : () => onItemTap!(items[index]),

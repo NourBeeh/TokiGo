@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tokigo/core/auth/auth_provider.dart';
 import 'package:tokigo/core/events/events_tracker.dart';
 import 'package:tokigo/core/geo/city_selection.dart';
+import 'package:tokigo/core/geo/city_catalog.dart';
 import 'package:tokigo/core/geo/country_options.dart';
 import 'package:tokigo/core/geo/currency.dart';
 import 'package:tokigo/core/geo/geo_client.dart';
@@ -247,22 +248,43 @@ final exploreFeedControllerProvider =
 /// rebuild the controller.
 final nearbyStaysControllerProvider =
     StateNotifierProvider<NearbyStaysController, NearbyStaysState>((ref) {
-  return NearbyStaysController(
-    ref.watch(homeRepositoryProvider),
-    location: () => ref.read(userLocationProvider.future),
-    manualCity: () => ref.read(citySelectionProvider).manual?.city,
-    automaticCity: () => ref.read(citySelectionProvider).automatic?.city,
-    languageCode: () => ref.read(localeProvider).languageCode,
-    currencyCode: () {
-      final city = ref.read(citySelectionProvider).effective?.city;
-      return effectiveCurrency(
-        chosen: ref.read(currencyProvider),
-        countryCode: city?.countryCode,
-        cityCurrency: city?.currency,
+      return NearbyStaysController(
+        ref.watch(homeRepositoryProvider),
+        location: () => ref.read(userLocationProvider.future),
+        prepareLocation: () async {
+          final selection = ref.read(citySelectionProvider);
+          if (selection.manual != null || selection.automatic != null) return;
+          final detected = await ref.read(geoClientProvider).locate();
+          if (detected == null) return;
+          await ref
+              .read(citySelectionProvider.notifier)
+              .setAutomatic(
+                CityOption(
+                  id: detected.cityId,
+                  name: detected.city,
+                  countryCode: detected.countryCode,
+                  currency: detected.currency,
+                  latitude: detected.latitude,
+                  longitude: detected.longitude,
+                ),
+                source: detected.fromGps
+                    ? CitySelectionSource.gps
+                    : CitySelectionSource.ip,
+              );
+        },
+        manualCity: () => ref.read(citySelectionProvider).manual?.city,
+        automaticCity: () => ref.read(citySelectionProvider).automatic?.city,
+        languageCode: () => ref.read(localeProvider).languageCode,
+        currencyCode: () {
+          final city = ref.read(citySelectionProvider).effective?.city;
+          return effectiveCurrency(
+            chosen: ref.read(currencyProvider),
+            countryCode: city?.countryCode,
+            cityCurrency: city?.currency,
+          );
+        },
       );
-    },
-  );
-});
+    });
 
 /// A one-shot request to bring a Home section into view.
 ///

@@ -4,10 +4,12 @@ import { Hotel } from '../../database/entities/hotel.entity';
 import { NuiteeModule } from '../nuitee/nuitee.module';
 import { DiscoveryModule } from '../discovery/discovery.module';
 import { CacheModule } from '../cache/cache.module';
+import { AiModule } from '../ai/ai.module';
 import { NearbyHotelRepository } from './nearby-hotel.repository';
 import { PromotionalPriceService } from './promotional-price.service';
 import { NearbyStaysService } from './nearby-stays.service';
 import { NearbyStaysController } from './nearby-stays.controller';
+import { NearbyStaysRankingAgent } from './nearby-stays-ranking.agent';
 
 /**
  * Nearby Stays (R1–R4).
@@ -18,9 +20,9 @@ import { NearbyStaysController } from './nearby-stays.controller';
  * cache and single-flight. No new infrastructure is introduced.
  */
 @Module({
-  imports: [TypeOrmModule.forFeature([Hotel]), NuiteeModule, DiscoveryModule, CacheModule],
+  imports: [TypeOrmModule.forFeature([Hotel]), NuiteeModule, DiscoveryModule, CacheModule, AiModule],
   controllers: [NearbyStaysController],
-  providers: [NearbyHotelRepository, PromotionalPriceService, NearbyStaysService],
+  providers: [NearbyHotelRepository, PromotionalPriceService, NearbyStaysRankingAgent, NearbyStaysService],
   exports: [NearbyStaysService],
 })
 export class NearbyModule {}

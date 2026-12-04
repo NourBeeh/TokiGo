@@ -12,6 +12,7 @@ import { AuditLog } from '../../database/entities/audit_log.entity';
 import { PaymentAttempt } from '../../database/entities/payment-attempt.entity';
 import { ProviderOperation } from '../../database/entities/provider-operation.entity';
 import { ProvidersModule } from '../providers/providers.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 /**
  * Booking foundation module (Phase 4A).
@@ -24,6 +25,7 @@ import { ProvidersModule } from '../providers/providers.module';
   imports: [
     TypeOrmModule.forFeature([Booking, AuditLog, ProviderOperation, PaymentAttempt]),
     ProvidersModule,
+    NotificationsModule,
   ],
   controllers: [BookingsController],
   providers: [

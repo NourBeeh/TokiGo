@@ -15,7 +15,7 @@ import 'package:tokigo/features/home/domain/promotional_stay.dart';
 import 'package:tokigo/features/home/presentation/home_card_dimensions.dart';
 import 'package:tokigo/features/home/presentation/home_design_tokens.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_top_bar.dart';
-import 'package:tokigo/features/home/presentation/widgets/location_permission_card.dart';
+import 'package:tokigo/features/home/presentation/widgets/unified_permission_prompt.dart';
 import 'package:tokigo/features/home/presentation/widgets/nearby_stays_section.dart';
 import 'package:tokigo/features/home/presentation/widgets/home_section.dart';
 import 'package:tokigo/features/home/providers/home_providers.dart';
@@ -207,7 +207,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   /// Home no longer reads the backend Home feed. The backend's destination
   /// cards are still available to the Explore Cities page via
   /// [ExploreFeedController]; Home itself renders the on-device catalog.
-  List<HomeSection> _exploreSections() => <HomeSection>[buildHomeExploreSection()];
+  List<HomeSection> _exploreSections() => <HomeSection>[
+    buildHomeExploreSection(),
+  ];
 
   /// The Explore rail as a sliver list.
   ///
@@ -249,9 +251,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     // backed by genuine geographic discovery. The old country-wide
     // recommendation rail is no longer rendered.
     return <Widget>[
-      // Contextual, dismissible location explainer. It renders nothing when
-      // permission is granted, unavailable, or a manual city already exists.
-      const SliverToBoxAdapter(child: LocationPermissionCard()),
+      // One Bottom Sheet handles both location and notification permissions.
+      const SliverToBoxAdapter(child: UnifiedPermissionPrompt()),
       ..._exploreRailSlivers(visibleSections),
       SliverToBoxAdapter(
         child: NearbyStaysSection(
@@ -260,7 +261,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               context.push('/nearby-hotel', extra: stay),
         ),
       ),
-      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+      const SliverToBoxAdapter(
+        child: SizedBox(height: HomeCardDimensions.pageBottomInset),
+      ),
     ];
   }
 

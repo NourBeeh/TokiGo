@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { CacheService } from '../cache/cache.service';
 import { CacheLockService } from '../../common/cache/cache-lock.service';
@@ -21,12 +21,13 @@ import {
   radiusStagesKm,
   sevenOneNightWindows,
 } from './geo';
-import { cityById, matchCity, nearestCity } from '../../common/market/city-coordinates';
+import { CITY_CATALOG, cityById, matchCity, nearestCity, nearestCityWithin } from '../../common/market/city-coordinates';
 import { MARKET_CONFIGS } from '../../common/market/market-context';
 import { HotelDiscoveryService } from '../discovery/hotel-discovery.service';
+import { NearbyStaysRankingAgent } from './nearby-stays-ranking.agent';
 
-const DEFAULT_LIMIT = 12;
-const MAX_LIMIT = 24;
+const DEFAULT_LIMIT = 8;
+const MAX_LIMIT = 8;
 const DEFAULT_ADULTS = 2;
 const DEFAULT_ROOMS = 1;
 const DEFAULT_NATIONALITY = 'EG';
@@ -35,6 +36,8 @@ const PROVIDER_ID = 'nuitee';
 const PROVIDER_NAME = 'Nuitee Connect';
 const MAX_CANDIDATE_POOL = 120;
 const INVENTORY_SYNC_TTL_SECONDS = 24 * 60 * 60;
+const MAX_BOOKABLE_CITY_FALLBACKS = 28;
+const MAX_FALLBACK_CITY_SYNC_ATTEMPTS = 6;
 
 function intFromEnv(name: string, fallback: number, min: number, max: number): number {
   const value = Number(process.env[name]);
@@ -91,6 +94,7 @@ export class NearbyStaysService {
     private readonly prices: PromotionalPriceService,
     private readonly discovery: HotelDiscoveryService,
     private readonly cache: CacheService,
+    @Optional() private readonly rankingAgent?: NearbyStaysRankingAgent,
   ) {}
 
   async getNearbyStays(input: {
@@ -212,38 +216,119 @@ export class NearbyStaysService {
   }): Promise<NearbyStaysResponse> {
     const { resolution, windows, currency, nationality, adults, rooms, limit, fetchedAt } = input;
     const stages = radiusStagesKm();
-    const target = limit;
-    const maxPool = Math.min(Math.max(limit * 4, 40), MAX_CANDIDATE_POOL);
+    // Rate and rank a bounded pool twice the display size; the AI selects the
+    // final eight from provider-priced candidates, while API calls stay bounded.
+    const target = Math.min(Math.max(limit * 2, 16), 20);
+    const maxPool = Math.min(Math.max(target * 2, 40), MAX_CANDIDATE_POOL);
 
     let candidates = await this.expand(stages, resolution.center, target, maxPool);
     if (candidates.length === 0 && resolution.cityName && resolution.countryCode) {
       // The catalog has no geotagged inventory for the selected area yet.
-      // Sync that ONE city from the provider (guarded by a 24h flag), then
-      // retry once. No distant city is ever searched to fill the list.
+      // Sync the requested city once, then retry before looking at alternatives.
       await this.ensureInventory(resolution.cityName, resolution.countryCode);
       candidates = await this.expand(stages, resolution.center, target, maxPool);
     }
+    const priceCandidates = (hotels: NearbyHotelRecord[]) =>
+      this.prices.discoverMinimumOneNightRates({
+        hotelIds: hotels.map((hotel) => hotel.providerHotelId),
+        windows,
+        currency,
+        nationality,
+        occupancy: adults,
+        rooms,
+      });
+
+    // Keep a small candidate set per city so pricing remains bounded while
+    // the final list can contain offers from several cities. Provider rates
+    // are requested once for the combined pool below.
+    const perCity = new Map<string, NearbyHotelRecord[]>();
+    const candidateIds = new Set<string>();
+    const addCandidates = (hotels: NearbyHotelRecord[], perCityLimit = 2) => {
+      let added = 0;
+      for (const hotel of hotels) {
+        if (candidateIds.has(hotel.id)) continue;
+        const cityKey = this.hotelCityKey(hotel.city, hotel.countryCode);
+        const cityHotels = perCity.get(cityKey) ?? [];
+        if (cityHotels.length >= perCityLimit) continue;
+        cityHotels.push(hotel);
+        perCity.set(cityKey, cityHotels);
+        candidateIds.add(hotel.id);
+        added += 1;
+      }
+      return added;
+    };
+    addCandidates(candidates);
+    let searchedFallbackCity = false;
+
+    const closestCatalogCity = resolution.cityName
+      ? matchCity(resolution.cityName, resolution.countryCode)
+      : nearestCityWithin(
+          resolution.center.latitude,
+          resolution.center.longitude,
+          Number.MAX_SAFE_INTEGER,
+        )?.city ?? null;
+    const fallbackCities = CITY_CATALOG
+      .filter((city) => city.id !== closestCatalogCity?.id)
+      .map((city) => ({
+        city,
+        distanceKm: haversineKm(
+          resolution.center.latitude,
+          resolution.center.longitude,
+          city.latitude,
+          city.longitude,
+        ),
+      }))
+      .sort((left, right) => left.distanceKm - right.distanceKm)
+      .slice(0, MAX_BOOKABLE_CITY_FALLBACKS);
+
+    let fallbackSyncAttempts = 0;
+    for (const [fallbackIndex, fallback] of fallbackCities.entries()) {
+      const fallbackCenter = {
+        latitude: fallback.city.latitude,
+        longitude: fallback.city.longitude,
+      };
+      const candidatesPerCity = fallbackIndex < 10 ? 2 : 1;
+      let fallbackHotels = await this.expand(
+        stages,
+        fallbackCenter,
+        candidatesPerCity + 1,
+        (candidatesPerCity + 1) * 2,
+      );
+      if (
+        fallbackHotels.length === 0 &&
+        fallbackSyncAttempts < MAX_FALLBACK_CITY_SYNC_ATTEMPTS
+      ) {
+        fallbackSyncAttempts += 1;
+        await this.ensureInventory(fallback.city.name, fallback.city.countryCode);
+        fallbackHotels = await this.expand(
+          stages,
+          fallbackCenter,
+          candidatesPerCity + 1,
+          (candidatesPerCity + 1) * 2,
+        );
+      }
+      if (addCandidates(fallbackHotels, candidatesPerCity) > 0) {
+        searchedFallbackCity = true;
+      }
+    }
+    candidates = [...perCity.values()].flat();
+    const priceResult = candidates.length > 0 ? await priceCandidates(candidates) : null;
 
     const activeRadius = candidates.length > 0
-      ? this.radiusForDistance(resolution.center, candidates)
+      ? searchedFallbackCity
+          ? Math.ceil(this.farthestDistanceKm(resolution.center, candidates))
+          : this.radiusForDistance(resolution.center, candidates)
       : stages[stages.length - 1];
 
     if (candidates.length === 0) {
       return this.emptyResponse(resolution, stages[0], currency, adults, nationality, fetchedAt, 'no_geotagged_inventory');
     }
 
-    const priceResult = await this.prices.discoverMinimumOneNightRates({
-      hotelIds: candidates.map((hotel) => hotel.providerHotelId),
-      windows,
-      currency,
-      nationality,
-      occupancy: adults,
-      rooms,
-    });
+    const finalPriceResult = priceResult ?? await priceCandidates(candidates);
 
     const stays: PromotionalStay[] = [];
     for (const hotel of candidates) {
-      const price = priceResult.prices.get(hotel.providerHotelId);
+      const price = finalPriceResult.prices.get(hotel.providerHotelId);
       if (price === undefined) continue;
       const distanceKm = haversineKm(
         resolution.center.latitude,
@@ -262,10 +347,11 @@ export class NearbyStaysService {
         distanceKm: Math.round(distanceKm * 100) / 100,
         rating: hotel.rating,
         reviewCount: hotel.reviewCount,
+        starClass: parseStarClass(hotel.category),
         promotionalMinimumPrice: price,
         currency,
-        searchedFromDate: priceResult.searchedFromDate,
-        searchedToDate: priceResult.searchedToDate,
+        searchedFromDate: finalPriceResult.searchedFromDate,
+        searchedToDate: finalPriceResult.searchedToDate,
         occupancy: adults,
         nationality,
         provider: PROVIDER_ID,
@@ -283,14 +369,21 @@ export class NearbyStaysService {
         nationality,
         fetchedAt,
         'no_valid_promotional_price',
-        priceResult.partialFailure,
+        finalPriceResult.partialFailure,
         windows,
       );
     }
 
     const ranked = rankStays(stays, rankingConfigFromEnv());
+    const deterministicOrder = [
+      ...ranked.ranked,
+      ...stays.filter((stay) => !ranked.ranked.some((rankedStay) => rankedStay.hotelId === stay.hotelId)),
+    ];
+    const selected = this.rankingAgent
+      ? await this.rankingAgent.select(stays, deterministicOrder, limit)
+      : deterministicOrder.slice(0, limit);
     return {
-      stays: ranked.ranked.slice(0, limit),
+      stays: selected,
       radiusKm: activeRadius,
       locationConfidence: resolution.confidence,
       locationSource: resolution.source,
@@ -302,7 +395,7 @@ export class NearbyStaysService {
       nationality,
       provider: PROVIDER_ID,
       rankingVersion: ranked.rankingVersion,
-      partialFailure: priceResult.partialFailure,
+      partialFailure: finalPriceResult.partialFailure,
       fetchedAt,
     };
   }
@@ -343,6 +436,21 @@ export class NearbyStaysService {
       if (farthest <= radius) return radius;
     }
     return stages[stages.length - 1];
+  }
+
+  private farthestDistanceKm(center: GeoPoint, candidates: NearbyHotelRecord[]): number {
+    return candidates.reduce(
+      (farthest, hotel) => Math.max(
+        farthest,
+        haversineKm(center.latitude, center.longitude, hotel.latitude, hotel.longitude),
+      ),
+      0,
+    );
+  }
+
+  private hotelCityKey(city: string, countryCode: string): string {
+    const canonical = matchCity(city, countryCode);
+    return canonical?.id ?? `${countryCode.toUpperCase()}:${city.trim().toLowerCase()}`;
   }
 
   private resolveCenter(input: {
@@ -420,15 +528,15 @@ export class NearbyStaysService {
       if (result.synced > 0) {
         // Fresh inventory invalidates any Nearby snapshot cached before it.
         await this.cache.invalidate('home:nearby-stays:*');
-        // Only a complete walk earns the 24h guard. A partial one must be
-        // retried on the next request instead of being suppressed for a day.
-        if (result.complete !== false) {
-          await this.cache.set(
-            flagKey,
-            { syncedAt: new Date().toISOString() },
-            INVENTORY_SYNC_TTL_SECONDS,
-          );
-        }
+      }
+      // A complete empty result is still a completed sync; avoid repeating
+      // it on every Home load. Partial walks remain eligible for retry.
+      if (result.complete !== false) {
+        await this.cache.set(
+          flagKey,
+          { syncedAt: new Date().toISOString() },
+          INVENTORY_SYNC_TTL_SECONDS,
+        );
       }
     } catch (error) {
       this.logger.warn(
@@ -517,3 +625,9 @@ export class NearbyStaysService {
 }
 
 export { PROVIDER_NAME };
+
+function parseStarClass(category: string | null): number | null {
+  if (category === null) return null;
+  const match = category.trim().match(/^[1-5](?:\.0)?(?:\s*[- ]?\s*stars?)?$/i);
+  return match ? Math.round(Number(match[0].match(/[1-5]/)?.[0])) : null;
+}

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:tokigo/core/auth/auth_provider.dart';
 import 'package:tokigo/core/theme/app_radius.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/theme/app_typography.dart';
@@ -66,6 +69,7 @@ class _AnimatedNotificationBellState
   /// Notification IDs observed since mount. This is the baseline that makes
   /// rebuilds, re-opens and unchanged refreshes silent.
   final Set<String> _seenIds = <String>{};
+  bool _feedBaselineEstablished = false;
 
   @override
   void initState() {
@@ -127,8 +131,16 @@ class _AnimatedNotificationBellState
     _seenIds.addAll(
       ref
           .read(notificationsProvider)
+          .notifications
           .map((AppNotification notification) => notification.id),
     );
+    _feedBaselineEstablished = ref.read(notificationsProvider).hasLoaded;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(ref.read(notificationsProvider.notifier).refresh());
+      }
+    });
   }
 
   @override
@@ -137,10 +149,17 @@ class _AnimatedNotificationBellState
     super.dispose();
   }
 
-  void _handleFeed(List<AppNotification> feed) {
+  void _handleFeed(NotificationsState state) {
+    if (!state.hasLoaded) return;
+    final feed = state.notifications;
     final Set<String> currentIds = feed
         .map((AppNotification notification) => notification.id)
         .toSet();
+    if (!_feedBaselineEstablished) {
+      _seenIds.addAll(currentIds);
+      _feedBaselineEstablished = true;
+      return;
+    }
     final bool hasNew = currentIds.any((String id) => !_seenIds.contains(id));
     // Retain every id ever seen: a re-delivery of an old event is not news.
     _seenIds.addAll(currentIds);
@@ -153,11 +172,20 @@ class _AnimatedNotificationBellState
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<List<AppNotification>>(notificationsProvider, (
+    ref.listen<NotificationsState>(notificationsProvider, (
       _,
-      List<AppNotification> next,
+      NotificationsState next,
     ) {
       _handleFeed(next);
+    });
+    ref.listen<String?>(authUserProvider.select((user) => user?.id), (
+      previous,
+      next,
+    ) {
+      if (previous == next) return;
+      _seenIds.clear();
+      _feedBaselineEstablished = false;
+      unawaited(ref.read(notificationsProvider.notifier).refresh());
     });
     final int unread = ref.watch(unreadNotificationCountProvider);
     final l10n = AppLocalizations.of(context)!;
@@ -183,9 +211,9 @@ class _AnimatedNotificationBellState
                     final double flash = _flash.value;
                     final Color glyphColor = Color.lerp(
                       widget.normalColor,
-                      AnimatedNotificationBell.flashColorOf(context).withValues(
-                        alpha: 0.88,
-                      ),
+                      AnimatedNotificationBell.flashColorOf(
+                        context,
+                      ).withValues(alpha: 0.88),
                       flash,
                     )!;
                     return Transform.rotate(

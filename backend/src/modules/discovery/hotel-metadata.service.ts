@@ -234,6 +234,8 @@ export class HotelMetadataService {
     });
 
     const values: Partial<Hotel> = {
+      providerId: metadata.providerId,
+      providerHotelId: metadata.providerHotelId,
       name: metadata.name ?? existing?.name ?? `Hotel ${metadata.providerHotelId}`,
       nameLocal: metadata.nameLocal ?? existing?.nameLocal ?? null,
       city: metadata.city || existing?.city || '',

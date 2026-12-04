@@ -80,10 +80,19 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (GoogleAuthConfig.isConfigured) ...[
-                              AppButton(
-                                label: l10n.continueWithGoogle,
-                                leadingIcon: Icons.g_mobiledata,
-                                onPressed: isLoading ? null : _signInWithGoogle,
+                              Align(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 300,
+                                  ),
+                                  child: AppButton(
+                                    label: l10n.continueWithGoogle,
+                                    leadingIcon: Icons.g_mobiledata,
+                                    onPressed: isLoading
+                                        ? null
+                                        : _signInWithGoogle,
+                                  ),
+                                ),
                               ),
                             ] else ...[
                               Text(

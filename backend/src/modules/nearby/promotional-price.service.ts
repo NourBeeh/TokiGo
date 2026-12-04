@@ -1,4 +1,5 @@
-import { Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { NuiteeService } from '../nuitee/nuitee.service';
 import { NightWindow } from './geo';
 
 /**
@@ -102,10 +103,13 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   ]);
 }
 
+@Injectable()
 export class PromotionalPriceService {
   private readonly logger = new Logger(PromotionalPriceService.name);
 
-  constructor(private readonly provider: PromotionalPriceProvider) {}
+  constructor(
+    @Inject(NuiteeService) private readonly provider: PromotionalPriceProvider,
+  ) {}
 
   async discoverMinimumOneNightRates(
     params: PromotionalPriceParams,

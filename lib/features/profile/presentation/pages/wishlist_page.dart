@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:tokigo/core/domain/models/offers/hotel_offer.dart';
+import 'package:tokigo/features/home/domain/promotional_stay.dart';
+import 'package:tokigo/features/home/domain/promotional_stay_mapper.dart';
 import 'package:tokigo/core/theme/tokigo_colors.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/theme/app_typography.dart';
@@ -11,6 +13,8 @@ import 'package:tokigo/core/widgets/ai_entrance_animation.dart';
 import 'package:tokigo/core/widgets/cards/card_favorite.dart';
 import 'package:tokigo/core/widgets/page_header.dart';
 import 'package:tokigo/features/profile/application/wishlist_controller.dart';
+import 'package:tokigo/features/profile/application/promotional_wishlist_controller.dart';
+import 'package:tokigo/features/home/presentation/widgets/home_stay_card.dart';
 import 'package:tokigo/features/search/presentation/widgets/hotel_overlap_card.dart';
 import 'package:tokigo/l10n/app_localizations.dart';
 
@@ -65,6 +69,10 @@ class WishlistPage extends ConsumerWidget {
     final List<HotelOffer> stays = useStore
         ? ref.watch(wishlistProvider)
         : items;
+    final List<PromotionalStay> promotionalStays = useStore
+        ? ref.watch(promotionalWishlistProvider)
+        : const <PromotionalStay>[];
+    final int savedCount = stays.length + promotionalStays.length;
     final ValueChanged<HotelOffer>? remove =
         onRemove ??
         (useStore
@@ -78,7 +86,9 @@ class WishlistPage extends ConsumerWidget {
       child: CustomScrollView(
         slivers: <Widget>[
           if (!embedded)
-            SliverToBoxAdapter(child: AppPageHeader(subtitle: l10n.wishlistSubtitle)),
+            SliverToBoxAdapter(
+              child: AppPageHeader(subtitle: l10n.wishlistSubtitle),
+            ),
           // The count reads as a caption under the title ("12 saved").
           SliverToBoxAdapter(
             child: Padding(
@@ -89,23 +99,29 @@ class WishlistPage extends ConsumerWidget {
                 AppSpacing.md,
               ),
               child: Text(
-                l10n.wishlistSavedCount(stays.length),
+                l10n.wishlistSavedCount(savedCount),
                 style: AppTypography.forLight().caption.copyWith(
                   color: context.tokigoColors.textTertiary,
                 ),
               ),
             ),
           ),
-          if (stays.isEmpty)
+          if (savedCount == 0)
             const SliverFillRemaining(
               hasScrollBody: false,
               child: _WishlistEmptyState(),
             )
           else ...<Widget>[
             SliverList.builder(
-              itemCount: stays.length,
+              itemCount: savedCount,
               itemBuilder: (context, index) {
-                final HotelOffer item = stays[index];
+                if (index < promotionalStays.length) {
+                  return HomeStayCard(
+                    item: promotionalStayToHomeItem(promotionalStays[index]),
+                    immersiveHeader: true,
+                  );
+                }
+                final HotelOffer item = stays[index - promotionalStays.length];
                 return HotelOverlapCard(
                   offer: item,
                   isFavorite: true,
@@ -180,7 +196,9 @@ class _WishlistEmptyState extends StatelessWidget {
             Text(
               l10n.wishlistEmptyBody,
               textAlign: TextAlign.center,
-              style: typography.body.copyWith(color: context.tokigoColors.textSecondary),
+              style: typography.body.copyWith(
+                color: context.tokigoColors.textSecondary,
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
             AppButton(

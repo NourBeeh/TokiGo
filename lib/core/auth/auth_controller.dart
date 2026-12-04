@@ -11,15 +11,20 @@ import 'user_model.dart';
 /// Phase 1 keeps this thin: it restores the session state but performs no
 /// business logic or real network calls.
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._repository, {GoogleSignInService? googleSignInService})
-    : _googleSignInService =
-          googleSignInService ?? NativeGoogleSignInService(),
-      super(const AuthUnauthenticated()) {
+  AuthController(
+    this._repository, {
+    GoogleSignInService? googleSignInService,
+    Future<void> Function()? beforeLogout,
+  }) : _googleSignInService =
+           googleSignInService ?? NativeGoogleSignInService(),
+       _beforeLogout = beforeLogout,
+       super(const AuthUnauthenticated()) {
     _restore();
   }
 
   final AuthRepository _repository;
   final GoogleSignInService _googleSignInService;
+  final Future<void> Function()? _beforeLogout;
 
   Future<void> _restore() async {
     final result = await _repository.currentSession();
@@ -65,6 +70,7 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    await _beforeLogout?.call();
     state = AuthLoading(state.user);
     await _repository.logout();
     state = const AuthUnauthenticated();

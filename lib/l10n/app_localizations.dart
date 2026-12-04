@@ -2366,7 +2366,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Booking updates, price alerts and check-in reminders will appear here once they really happen. We don\'t invent them.'**
+  /// **'Real booking updates will appear here when a booking is confirmed, fails, is cancelled or needs attention.'**
   String get notificationsEmptyBody;
 
   /// No description provided for @notificationToday.
@@ -2386,6 +2386,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unread'**
   String get notificationUnread;
+
+  /// No description provided for @notificationsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load notifications. Check your connection and try again.'**
+  String get notificationsLoadFailed;
+
+  /// No description provided for @notificationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get notificationRetry;
+
+  /// No description provided for @notificationBookingConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking confirmed'**
+  String get notificationBookingConfirmedTitle;
+
+  /// No description provided for @notificationBookingConfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking is confirmed. Open My Trips for details.'**
+  String get notificationBookingConfirmedBody;
+
+  /// No description provided for @notificationBookingFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking not completed'**
+  String get notificationBookingFailedTitle;
+
+  /// No description provided for @notificationBookingFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking could not be confirmed. Review your trip or try again.'**
+  String get notificationBookingFailedBody;
+
+  /// No description provided for @notificationBookingCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking cancelled'**
+  String get notificationBookingCancelledTitle;
+
+  /// No description provided for @notificationBookingCancelledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking was cancelled. Open My Trips for details.'**
+  String get notificationBookingCancelledBody;
+
+  /// No description provided for @notificationBookingExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking expired'**
+  String get notificationBookingExpiredTitle;
+
+  /// No description provided for @notificationBookingExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking has expired. Search again to find an available offer.'**
+  String get notificationBookingExpiredBody;
+
+  /// No description provided for @notificationBookingPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking needs attention'**
+  String get notificationBookingPendingTitle;
+
+  /// No description provided for @notificationBookingPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your booking status. The latest update will appear here.'**
+  String get notificationBookingPendingBody;
 
   /// No description provided for @notificationsPermissionTitle.
   ///
@@ -2410,6 +2482,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get notificationsPermissionNotNow;
+
+  /// No description provided for @unifiedPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location and notifications'**
+  String get unifiedPermissionTitle;
+
+  /// No description provided for @unifiedPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location for nearby stays and notifications for booking updates and price alerts.'**
+  String get unifiedPermissionBody;
+
+  /// No description provided for @unifiedPermissionAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get unifiedPermissionAllow;
 
   /// No description provided for @wishlistEmptyTitle.
   ///

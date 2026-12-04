@@ -74,7 +74,7 @@ class HomeCardDimensions {
   static const double sectionTitleSkeletonWidth = AppSpacing.xxxl * 3;
 
   /// Bottom breathing room so scrolled content clears a pinned CTA bar.
-  static const double pageBottomInset = AppSpacing.xxxl * 3;
+  static const double pageBottomInset = AppSpacing.xxxl + AppSpacing.md;
 
   /// The one section-header padding rhythm shared by Home's section headers.
   ///
@@ -93,7 +93,7 @@ class HomeCardDimensions {
   /// A stay sheet's content budget at the default text scale: the inset photo
   /// padding, the name/price row, the location + distance line, the star review
   /// row and the sheet's own padding — grown with the traveller's text scale.
-  static const double staySheetTextHeight = 128;
+  static const double staySheetTextHeight = 160;
 
   /// A city sheet's content budget at the default text scale: name, place,
   /// one description line and the pinned action row.

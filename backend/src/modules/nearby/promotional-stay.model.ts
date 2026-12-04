@@ -27,6 +27,8 @@ export interface PromotionalStay {
   /** Guest rating on the 5-point display scale; null when the provider said nothing. */
   rating: number | null;
   reviewCount: number | null;
+  /** Hotel's provider class (1–5 stars), separate from guest rating. */
+  starClass: number | null;
   /** Minimum valid ONE-NIGHT promotional rate across the searched window. */
   promotionalMinimumPrice: number;
   currency: string;
@@ -63,4 +65,4 @@ export interface NearbyStaysResponse {
 }
 
 /** Bump when the ranking formula changes; part of the cache identity. */
-export const NEARBY_RANKING_VERSION = 'nearby-ranking-v1';
+export const NEARBY_RANKING_VERSION = 'nearby-ranking-v4';

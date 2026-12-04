@@ -92,6 +92,25 @@ class AiController extends StateNotifier<AiState> {
     // The user's message enters the conversation immediately, before any
     // network round-trip — the chat must feel instant.
     final messages = _capped([...state.messages, AiChatMessage.user(trimmed)]);
+    final conversationHistory = state.messages
+        .where((message) => message.text.trim().isNotEmpty)
+        .toList(growable: false)
+        .reversed
+        .take(8)
+        .toList(growable: false)
+        .reversed
+        .map(
+          (message) => <String, String>{
+            'role': message.isUser ? 'user' : 'assistant',
+            'content': message.text.trim().substring(
+              0,
+              message.text.trim().length > 500
+                  ? 500
+                  : message.text.trim().length,
+            ),
+          },
+        )
+        .toList(growable: false);
 
     // Deterministic-first: a query that compiles into a COMPLETE structured
     // intent runs through the EXISTING vertical controllers and returns real
@@ -191,7 +210,11 @@ class AiController extends StateNotifier<AiState> {
         );
 
     try {
-      final response = await _service.query(trimmed, context: finalContext);
+      final response = await _service.query(
+        trimmed,
+        context: finalContext,
+        conversationHistory: conversationHistory,
+      );
       final sections = _mapper.toHomeSections(response);
       final text = response.text;
 

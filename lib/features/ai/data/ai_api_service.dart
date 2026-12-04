@@ -25,6 +25,7 @@ class AiApiService implements AiAssistantService {
     RequestToken? token,
     Duration? timeout,
     AiQueryContext? context,
+    List<Map<String, String>>? conversationHistory,
   }) async {
     final body = <String, dynamic>{'prompt': prompt};
     if (context != null) {

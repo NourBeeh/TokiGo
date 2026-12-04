@@ -66,6 +66,8 @@ const CITY_SEEDS: readonly CitySeed[] = [
   { id: 'marsa-alam', name: 'Marsa Alam', countryCode: 'EG', latitude: 25.0675, longitude: 34.879, aliases: ['مرسى علم'] },
   { id: 'marsa-matruh', name: 'Marsa Matruh', countryCode: 'EG', latitude: 31.3543, longitude: 27.2373, aliases: ['مرسى مطروح'] },
 
+  { id: 'mansoura', name: 'Mansoura', countryCode: 'EG', latitude: 31.0409, longitude: 31.3785, aliases: ['el-mansoura', 'el mansoura', 'mansura', 'al-mansurah'] },
+
   // Gulf
   { id: 'dubai', name: 'Dubai', countryCode: 'AE', latitude: 25.2048, longitude: 55.2708, aliases: ['دبي'] },
   { id: 'abu-dhabi', name: 'Abu Dhabi', countryCode: 'AE', latitude: 24.4539, longitude: 54.3773, aliases: ['أبوظبي', 'ابو ظبي'] },

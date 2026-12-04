@@ -85,7 +85,8 @@ List<HomeActionDefinition> homeActionDefinitions(AppLocalizations l10n) {
 /// The parasol asset keeps transparent adaptive safe-zone padding, so it is
 /// drawn larger than the slot: its opaque pixels occupy only the middle 510 of
 /// 1024 rows. Material icons keep internal padding inside their 28dp box, so
-/// the parasol's painted mark is matched to 24dp — not the full box — to avoid
+/// the parasol's painted mark is reduced one step to 20dp, not the full box,
+/// to keep it visually quieter than the 28dp Material icons.
 /// looking oversized beside them. Every glyph box is centred in
 /// [HomeActionTile.iconSlotHeight], and the label is lifted by the resulting
 /// top offset, so the whole icon+label group — not just its layout box — is
@@ -122,7 +123,7 @@ class HomeActionGlyph extends StatelessWidget {
   /// A 28dp Material icon box still has internal padding, so its visible mark
   /// is optically smaller. Owner follow-up: match that optical size, not the
   /// nominal box, so Packages does not read as the largest tile.
-  static const double parasolVisibleSize = 24;
+  static const double parasolVisibleSize = 20;
 
   /// Canvas size needed for the opaque parasol to be [parasolVisibleSize].
   static const double parasolRenderSize =
@@ -144,7 +145,7 @@ class HomeActionGlyph extends StatelessWidget {
         child: definition.action == HomeAction.activities
             ? Transform.scale(
                 // The asset stays 42dp in layout; only its painted pixels grow
-                // to the 24dp optical size of the 28dp Material glyph boxes.
+                // to the 20dp optical size requested for the Packages glyph.
                 scale: parasolVisibleSize / (visibleFraction * slotHeight),
                 child: Image.asset(
                   parasolAsset(context),
@@ -310,7 +311,7 @@ class HomeActionTile extends StatefulWidget {
   static const double iconSize = 28;
 
   /// Every tile reserves the same glyph slot. Material glyphs use the 28dp
-  /// box; the parasol's opaque mark is 24dp to match their optical weight.
+  /// box; the parasol's opaque mark is 20dp, one step smaller than the icons.
   /// Both glyph boxes are centred in this slot.
   static const double iconSlotHeight = iconSize * 1.5;
 

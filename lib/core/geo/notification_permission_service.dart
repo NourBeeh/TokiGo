@@ -20,12 +20,12 @@ enum NotificationAccess {
   /// Map an OS [PermissionStatus] to [NotificationAccess].
   static NotificationAccess fromStatus(PermissionStatus status) =>
       switch (status) {
-        PermissionStatus.granted => NotificationAccess.granted,
-        PermissionStatus.denied || PermissionStatus.permanentlyDenied =>
-          NotificationAccess.deniedForever,
-        PermissionStatus.restricted || PermissionStatus.limited =>
-          NotificationAccess.deniedForever,
-        PermissionStatus.provisional => NotificationAccess.denied,
+        PermissionStatus.granted ||
+        PermissionStatus.provisional ||
+        PermissionStatus.limited => NotificationAccess.granted,
+        PermissionStatus.denied => NotificationAccess.denied,
+        PermissionStatus.permanentlyDenied => NotificationAccess.deniedForever,
+        PermissionStatus.restricted => NotificationAccess.unavailable,
       };
 }
 
@@ -47,9 +47,9 @@ class NotificationPermissionService {
     required Future<PermissionStatus> Function() status,
     required Future<PermissionStatus> Function() request,
     required bool Function() isSupported,
-  })  : _status = status,
-        _request = request,
-        _isSupported = isSupported;
+  }) : _status = status,
+       _request = request,
+       _isSupported = isSupported;
 
   final Future<PermissionStatus> Function() _status;
   final Future<PermissionStatus> Function() _request;

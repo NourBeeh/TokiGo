@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tokigo/core/theme/app_theme.dart';
+import 'package:tokigo/core/storage/offline_cache.dart';
+import 'package:tokigo/features/notifications/application/notifications_repository.dart';
 import 'package:tokigo/features/notifications/domain/app_notification.dart';
 import 'package:tokigo/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:tokigo/features/notifications/presentation/widgets/notification_bell.dart';
@@ -12,13 +14,45 @@ import 'package:tokigo/l10n/app_localizations.dart';
 
 const Color _normalInk = Color(0xFF1A1A1A);
 
-AppNotification _notification(String id, {bool unread = true, DateTime? at}) {
+class _FakeNotificationsRepository implements NotificationsRepository {
+  _FakeNotificationsRepository(this.feed);
+
+  final List<AppNotification> feed;
+
+  @override
+  Future<List<AppNotification>> list() async => feed;
+}
+
+class _StaticNotificationsController extends NotificationsController {
+  _StaticNotificationsController(List<AppNotification> feed)
+    : super(
+        repository: _FakeNotificationsRepository(feed),
+        cache: MemoryOfflineCache(),
+        userId: 'user-1',
+        initialFeed: feed,
+      );
+
+  @override
+  Future<void> refresh() async {}
+}
+
+NotificationsController _testController(List<AppNotification> feed) {
+  return _StaticNotificationsController(feed);
+}
+
+AppNotification _notification(
+  String id, {
+  bool unread = true,
+  DateTime? at,
+  AppNotificationKind kind = AppNotificationKind.generic,
+}) {
   return AppNotification(
     id: id,
     title: 'Booking $id',
     body: 'Your trip update $id',
     timestamp: at ?? DateTime(2026, 11, 5, 9, 30),
     unread: unread,
+    kind: kind,
   );
 }
 
@@ -30,9 +64,7 @@ Widget _app({
 }) {
   return ProviderScope(
     overrides: <Override>[
-      notificationsProvider.overrideWith(
-        (ref) => <AppNotification>[...initial],
-      ),
+      notificationsProvider.overrideWith((ref) => _testController(initial)),
     ],
     child: MaterialApp(
       theme: AppTheme.light(),
@@ -73,7 +105,8 @@ ProviderContainer _container(WidgetTester tester) {
 }
 
 void _setFeed(WidgetTester tester, List<AppNotification> feed) {
-  _container(tester).read(notificationsProvider.notifier).state = feed;
+  _container(tester).read(notificationsProvider.notifier).state =
+      NotificationsState(notifications: feed, hasLoaded: true);
 }
 
 double _flashOpacity(WidgetTester tester) {
@@ -284,7 +317,7 @@ void main() {
       ProviderScope(
         overrides: <Override>[
           notificationsProvider.overrideWith(
-            (ref) => <AppNotification>[_notification('feed')],
+            (ref) => _testController(<AppNotification>[_notification('feed')]),
           ),
         ],
         child: MaterialApp(
@@ -297,7 +330,9 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: const NotificationsPage(),
+          home: NotificationsPage(
+            notifications: <AppNotification>[_notification('feed')],
+          ),
         ),
       ),
     );
@@ -306,5 +341,46 @@ void main() {
     expect(find.text('Booking feed'), findsOneWidget);
     expect(find.text('Your trip update feed'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('real booking updates are localized in Arabic and English', (
+    tester,
+  ) async {
+    for (final (Locale locale, String title) in <(Locale, String)>[
+      (const Locale('en'), 'Booking confirmed'),
+      (const Locale('ar'), 'تم تأكيد الحجز'),
+    ]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            notificationsProvider.overrideWith((ref) => _testController([])),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            locale: locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: NotificationsPage(
+              notifications: <AppNotification>[
+                _notification(
+                  'bk-1',
+                  kind: AppNotificationKind.bookingConfirmed,
+                  at: DateTime.now(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(title), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 }

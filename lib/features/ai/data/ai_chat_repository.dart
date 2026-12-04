@@ -28,6 +28,7 @@ abstract interface class AiChatRepository {
     AiQueryContext? context,
     RequestToken? token,
     Duration? timeout,
+    List<Map<String, String>>? conversationHistory,
   });
 }
 

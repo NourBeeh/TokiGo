@@ -48,6 +48,7 @@ class HomeTopBar extends StatelessWidget {
                         base: typography.title,
                         inkColor: context.tokigoColors.textPrimary,
                         goColor: context.tokigoColors.textPrimary,
+                        gapEmOverride: 0,
                       ),
                     ),
                   ),

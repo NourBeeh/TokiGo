@@ -68,12 +68,9 @@ export class GeoController {
   }
 
   private clientIp(req: Request): string | undefined {
-    // Trust X-Forwarded-For only when explicitly behind a trusted proxy.
-    // Otherwise an attacker can spoof their IP/country by setting the header.
-    if (process.env.TRUST_PROXY === 'true') {
-      const forwarded = req.headers['x-forwarded-for']?.toString();
-      if (forwarded) return forwarded.split(',')[0].trim();
-    }
+    // Express resolves X-Forwarded-For only through the proxy addresses
+    // configured as TRUSTED_PROXIES during bootstrap. Never parse that header
+    // here: doing so would let any caller spoof their detected location.
     return req.ip ?? req.socket?.remoteAddress;
   }
 
