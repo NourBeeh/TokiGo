@@ -30,7 +30,7 @@ class NearbyStaysSection extends StatelessWidget {
     if (state.stays.isEmpty) {
       switch (state.status) {
         case NearbyStaysStatus.loading:
-          return const _NearbyStaysSkeleton();
+          return _NearbyStaysSkeleton(title: l10n.homeStaysTitle);
         case NearbyStaysStatus.locationRequired:
           return _NearbyStaysMessage(
             icon: Icons.location_on_outlined,
@@ -121,23 +121,28 @@ class _NearbyStaysMessage extends StatelessWidget {
 }
 
 class _NearbyStaysSkeleton extends StatelessWidget {
-  const _NearbyStaysSkeleton();
+  const _NearbyStaysSkeleton({required this.title});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    // A STATIC placeholder (no repeating shimmer or progress indicator): the
-    // promotional rail is cached and usually renders before this is ever seen,
-    // and an indefinitely animating placeholder would keep a frame scheduled
-    // forever (which also makes widget tests impossible to settle).
-    return Container(
-      height: HomeStaysCarousel.railHeight(context),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SectionHeader(title: title),
+        HomeStaysCarousel(
+          items: const <HomeItem>[],
+          loading: true,
+          splitLayout: false,
+          photoAspectRatio: HomeCardDimensions.destinationMediaAspectRatio,
+          showHeartPlatter: true,
+          immersiveStayCard: true,
+          viewportFraction: HomeCardDimensions.destinationViewportFraction,
+          cardHeightBuilder: HomeStaysCarousel.tallCardHeightFor,
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
     );
   }
 }

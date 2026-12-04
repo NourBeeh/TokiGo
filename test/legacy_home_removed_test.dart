@@ -112,7 +112,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     // Explore renders from the bundled catalog; Nearby renders its section.
     expect(find.text('Explore'), findsWidgets);
