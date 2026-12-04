@@ -131,15 +131,36 @@ class _NearbyStaysSkeleton extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         SectionHeader(title: title),
-        HomeStaysCarousel(
-          items: const <HomeItem>[],
-          loading: true,
-          splitLayout: false,
-          photoAspectRatio: HomeCardDimensions.destinationMediaAspectRatio,
-          showHeartPlatter: true,
-          immersiveStayCard: true,
-          viewportFraction: HomeCardDimensions.destinationViewportFraction,
-          cardHeightBuilder: HomeStaysCarousel.tallCardHeightFor,
+        // Keep the first Home frame cheap while nearby results load. A
+        // repeating shimmer would schedule continuous work during feed scroll.
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double pageWidth =
+                constraints.maxWidth *
+                HomeCardDimensions.destinationViewportFraction;
+            final double textScale = MediaQuery.textScalerOf(
+              context,
+            ).scale(1).clamp(1.0, 2.0);
+            final double height = HomeStaysCarousel.tallCardHeightFor(
+              pageWidth,
+              textScale,
+            );
+            final Color placeholderColor = Theme.of(
+              context,
+            ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3);
+            return Center(
+              child: ExcludeSemantics(
+                child: Container(
+                  width: pageWidth,
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: placeholderColor,
+                    borderRadius: HomeCardDimensions.borderRadius,
+                  ),
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.md),
       ],

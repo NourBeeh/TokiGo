@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tokigo/core/theme/app_theme.dart';
+import 'package:tokigo/core/widgets/shimmer.dart';
 import 'package:tokigo/core/geo/city_catalog.dart';
 import 'package:tokigo/core/geo/user_location.dart';
 import 'package:tokigo/core/domain/models/home/home_item.dart';
@@ -11,6 +14,7 @@ import 'package:tokigo/core/repositories/contracts/home_repository.dart';
 import 'package:tokigo/features/home/domain/promotional_stay.dart';
 import 'package:tokigo/features/home/presentation/nearby_stays_controller.dart';
 import 'package:tokigo/features/home/presentation/widgets/nearby_stays_section.dart';
+import 'package:tokigo/l10n/app_localizations.dart';
 
 PromotionalStay _stay({
   String id = 'h1',
@@ -126,6 +130,32 @@ class _FakeRepo implements HomeRepository {
 }
 
 void main() {
+  testWidgets('nearby loading placeholder stays static during page scrolling', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+        ],
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: NearbyStaysSection(state: NearbyStaysState()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recommended stays'), findsOneWidget);
+    expect(find.byType(ShimmerBox), findsNothing);
+    expect(find.byType(PageView), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('PromotionalStay parses only a complete, valid record', () {
     final PromotionalStay? valid = PromotionalStay.tryParse(<String, dynamic>{
       'hotelId': 'h1',

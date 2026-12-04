@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/ui/app_scroll_behavior.dart';
 import '../core/auth/auth_provider.dart';
 import '../core/geo/notification_permission_service.dart';
 import '../core/geo/permission_providers.dart';
@@ -80,7 +80,7 @@ class TokiGoApp extends ConsumerWidget {
               ? AppTheme.systemOverlayDark
               : AppTheme.systemOverlay,
           child: ScrollConfiguration(
-            behavior: const _SmoothScrollBehavior(),
+            behavior: const AppScrollBehavior(),
             child: child ?? const SizedBox.shrink(),
           ),
         );
@@ -88,30 +88,4 @@ class TokiGoApp extends ConsumerWidget {
       routerConfig: router,
     );
   }
-}
-
-class _SmoothScrollBehavior extends ScrollBehavior {
-  const _SmoothScrollBehavior();
-
-  @override
-  ScrollPhysics getScrollPhysics(BuildContext context) =>
-      const BouncingScrollPhysics(
-        decelerationRate: ScrollDecelerationRate.fast,
-        parent: RangeMaintainingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-      );
-
-  @override
-  Set<PointerDeviceKind> get dragDevices => <PointerDeviceKind>{
-    ...super.dragDevices,
-    PointerDeviceKind.mouse,
-  };
-
-  @override
-  Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) => child;
 }

@@ -12,6 +12,7 @@ import 'package:tokigo/core/repositories/contracts/home_repository.dart';
 import 'package:tokigo/core/theme/app_theme.dart';
 import 'package:tokigo/features/home/presentation/explore_feed_controller.dart';
 import 'package:tokigo/features/home/presentation/pages/explore_cities_page.dart';
+import 'package:tokigo/features/home/presentation/widgets/home_discovery_stay_card.dart';
 import 'package:tokigo/features/home/providers/home_providers.dart';
 import 'package:tokigo/l10n/app_localizations.dart';
 
@@ -172,6 +173,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('City opened: Bergen'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cities render as one wide card per row', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(720, 1480);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: const ExploreCitiesPage(),
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final GridView grid = tester.widget<GridView>(find.byType(GridView));
+    final SliverGridDelegateWithFixedCrossAxisCount delegate =
+        grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    final Rect viewport = tester.getRect(find.byType(GridView));
+    final Rect card = tester.getRect(find.byType(HomeDiscoveryStayCard).first);
+
+    expect(delegate.crossAxisCount, 1);
+    expect(card.width, greaterThan(viewport.width * 0.85));
+    expect(card.width, greaterThan(card.height));
   });
 }
 

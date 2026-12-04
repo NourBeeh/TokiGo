@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:tokigo/core/domain/models/home/home_item.dart';
 import 'package:tokigo/core/domain/models/home/home_section.dart';
 import 'package:tokigo/core/domain/models/home/home_types.dart';
-import 'package:tokigo/core/theme/app_breakpoints.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/theme/tokigo_colors.dart';
 import 'package:tokigo/core/ui/app_message_state.dart';
@@ -164,6 +163,8 @@ class ExploreCitiesPage extends ConsumerStatefulWidget {
 }
 
 class _ExploreCitiesPageState extends ConsumerState<ExploreCitiesPage> {
+  static const double _cityCardAspectRatio = 1.6;
+
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   ExploreCityFilter _filter = ExploreCityFilter.all;
@@ -334,34 +335,28 @@ class _ExploreCitiesPageState extends ConsumerState<ExploreCitiesPage> {
       );
     }
 
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final int columns =
-            constraints.maxWidth >= AppBreakpoints.medium ? 3 : 2;
-        return GridView.builder(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.lg,
-            0,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ),
-          itemCount: visibleCities.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: AppSpacing.md,
-            mainAxisSpacing: AppSpacing.md,
-            childAspectRatio: 0.92,
-          ),
-          itemBuilder: (BuildContext context, int index) {
-            final HomeItem city = visibleCities[index];
-            return HomeDiscoveryStayCard(
-              key: ValueKey<String>('explore-city-${city.id}'),
-              item: city,
-              aspectRatio: 0.92,
-              fillSheet: false,
-              onTap: () => context.push('/city', extra: city),
-            );
-          },
+    return GridView.builder(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      itemCount: visibleCities.length,
+      // One full-width landscape city card per row.
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 1,
+        mainAxisSpacing: AppSpacing.md,
+        childAspectRatio: _cityCardAspectRatio,
+      ),
+      itemBuilder: (BuildContext context, int index) {
+        final HomeItem city = visibleCities[index];
+        return HomeDiscoveryStayCard(
+          key: ValueKey<String>('explore-city-${city.id}'),
+          item: city,
+          aspectRatio: _cityCardAspectRatio,
+          fillSheet: false,
+          onTap: () => context.push('/city', extra: city),
         );
       },
     );
