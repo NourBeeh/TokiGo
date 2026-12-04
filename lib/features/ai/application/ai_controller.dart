@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tokigo/core/ai/ai_assistant_service.dart';
@@ -10,6 +12,7 @@ import '../domain/ai_chat_message.dart';
 import '../domain/ai_home_mapper.dart';
 import '../domain/ai_query_context.dart';
 import '../domain/ai_response.dart';
+import '../data/ai_conversation_memory_store.dart';
 import 'ai_state.dart';
 import 'chat_search_pipeline.dart';
 
@@ -19,14 +22,31 @@ import 'chat_search_pipeline.dart';
 /// explicit transitions. Depends only on the [AiAssistantService] abstraction
 /// and the shared boundary mapper — it never touches mock/HTTP specifics.
 class AiController extends StateNotifier<AiState> {
+  // Keep the injection API stable while retaining private dependency fields.
   AiController({
-    required this._service,
-    required this._mapper,
-    required this._cache,
+    required AiAssistantService service,
+    required AiHomeMapper mapper,
+    required OfflineCache cache,
     this._searchPipeline,
+    AiConversationMemoryStore? conversationMemoryStore,
+    String? conversationScope,
+    Future<bool> Function()? canPersistConversation,
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now,
-       super(const AiState());
+  }) : _service = service, // ignore: prefer_initializing_formals
+       // ignore: prefer_initializing_formals
+       _mapper = mapper,
+       // ignore: prefer_initializing_formals
+       _cache = cache,
+       _now = now ?? DateTime.now,
+       // ignore: prefer_initializing_formals
+       _conversationMemoryStore = conversationMemoryStore,
+       // ignore: prefer_initializing_formals
+       _conversationScope = conversationScope,
+       // ignore: prefer_initializing_formals
+       _canPersistConversation = canPersistConversation,
+       super(const AiState()) {
+    _conversationReady = _restoreConversation();
+  }
 
   final AiAssistantService _service;
   final AiHomeMapper _mapper;
@@ -35,6 +55,16 @@ class AiController extends StateNotifier<AiState> {
   /// The deterministic structured-intent pipeline (unified chat-first
   /// surface). When null the controller behaves exactly as before — AI-only.
   final ChatSearchPipeline? _searchPipeline;
+
+  /// Encrypted Hive transcript store used by the authenticated chat page.
+  /// Long-term preference facts remain server-owned.
+  final AiConversationMemoryStore? _conversationMemoryStore;
+  final String? _conversationScope;
+  final Future<bool> Function()? _canPersistConversation;
+  late final Future<void> _conversationReady;
+  bool _conversationRestored = false;
+  int _conversationEpoch = 0;
+  Future<void> _storageTail = Future<void>.value();
 
   /// Rolling conversation cap — memory stays bounded no matter how long the
   /// session runs.
@@ -50,6 +80,86 @@ class AiController extends StateNotifier<AiState> {
   /// Injectable clock for deterministic TTL tests.
   final DateTime Function() _now;
 
+  Future<void> _restoreConversation() async {
+    final int epoch = _conversationEpoch;
+    try {
+      final store = _conversationMemoryStore;
+      final String? scope = _conversationScope;
+      if (store == null || scope == null || !await _persistenceAllowed()) {
+        return;
+      }
+
+      final AiConversationSnapshot? snapshot = await store.read(scope);
+      if (!mounted || epoch != _conversationEpoch || snapshot == null) return;
+      final Duration idle = _now().difference(snapshot.updatedAt);
+      if (idle > conversationIdleTtl || idle.isNegative) {
+        await store.clear(scope);
+        return;
+      }
+
+      final List<AiChatMessage> messages = _capped(snapshot.messages);
+      if (messages.isEmpty) return;
+      _lastInteraction = snapshot.updatedAt;
+      final List<AiChatMessage> userMessages = messages
+          .where((message) => message.isUser)
+          .toList(growable: false);
+      final String lastPrompt = userMessages.isEmpty
+          ? ''
+          : userMessages.last.text;
+      state = AiState(currentPrompt: lastPrompt, messages: messages);
+    } catch (_) {
+      // Local conversation persistence is optional; chat still works if the
+      // secure key or Hive box is unavailable.
+    } finally {
+      _conversationRestored = true;
+    }
+  }
+
+  Future<bool> _persistenceAllowed() async {
+    if (_conversationScope == null) return false;
+    try {
+      return await (_canPersistConversation?.call() ??
+          Future<bool>.value(true));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _persistConversation() {
+    final store = _conversationMemoryStore;
+    final String? scope = _conversationScope;
+    if (store == null || scope == null || state.messages.isEmpty) return;
+
+    final List<AiChatMessage> messages = List<AiChatMessage>.unmodifiable(
+      _capped(state.messages),
+    );
+    final DateTime updatedAt = _lastInteraction ?? _now();
+    final int epoch = _conversationEpoch;
+    _enqueueStorage(() async {
+      if (epoch != _conversationEpoch) return;
+      if (!await _persistenceAllowed()) return;
+      if (epoch != _conversationEpoch) return;
+      await store.write(scope, messages, updatedAt: updatedAt);
+    });
+  }
+
+  void _clearPersistedConversation() {
+    final store = _conversationMemoryStore;
+    final String? scope = _conversationScope;
+    if (store == null || scope == null) return;
+    _enqueueStorage(() => store.clear(scope));
+  }
+
+  void _enqueueStorage(Future<void> Function() operation) {
+    _storageTail = _storageTail.then((_) async {
+      try {
+        await operation();
+      } catch (_) {
+        // Storage errors never interrupt the AI conversation.
+      }
+    });
+  }
+
   /// Drops the oldest messages beyond [maxMessages].
   List<AiChatMessage> _capped(List<AiChatMessage> messages) =>
       messages.length > maxMessages
@@ -60,11 +170,18 @@ class AiController extends StateNotifier<AiState> {
   /// [conversationIdleTtl]. Exposed for the chat page so opening it after a
   /// long absence starts fresh even before any new submit.
   void expireIfIdle() {
+    if (!_conversationRestored) {
+      unawaited(_conversationReady.then((_) => expireIfIdle()));
+      return;
+    }
     final last = _lastInteraction;
     if (last != null &&
         state.messages.isNotEmpty &&
         _now().difference(last) > conversationIdleTtl) {
+      _conversationEpoch++;
       state = const AiState();
+      _lastInteraction = null;
+      _clearPersistedConversation();
     }
   }
 
@@ -83,11 +200,14 @@ class AiController extends StateNotifier<AiState> {
       return;
     }
 
+    await _conversationReady;
+
     final cacheKey = aiQueryCacheKey(prompt: trimmed, context: context);
 
     // Idle expiry: returning after a long absence starts a fresh
     // conversation instead of resurrecting a stale one.
     expireIfIdle();
+    final int conversationEpoch = _conversationEpoch;
 
     // The user's message enters the conversation immediately, before any
     // network round-trip — the chat must feel instant.
@@ -112,6 +232,14 @@ class AiController extends StateNotifier<AiState> {
         )
         .toList(growable: false);
 
+    _lastInteraction = _now();
+    state = AiState(
+      status: AiStatus.loading,
+      currentPrompt: trimmed,
+      messages: messages,
+    );
+    _persistConversation();
+
     // Deterministic-first: a query that compiles into a COMPLETE structured
     // intent runs through the EXISTING vertical controllers and returns real
     // product cards without an AI round-trip. Anything else (no intent, an
@@ -135,6 +263,7 @@ class AiController extends StateNotifier<AiState> {
         preferredBudgetMin: (budget['min'] as num?)?.toDouble(),
         preferredBudgetMax: (budget['max'] as num?)?.toDouble(),
       );
+      if (conversationEpoch != _conversationEpoch) return;
       if (outcome.complete && outcome.sections.isNotEmpty) {
         _lastInteraction = _now();
         state = AiState(
@@ -150,6 +279,7 @@ class AiController extends StateNotifier<AiState> {
             ),
           ]),
         );
+        _persistConversation();
         return;
       }
     }
@@ -160,6 +290,7 @@ class AiController extends StateNotifier<AiState> {
     AiResponse? cachedResponse;
     try {
       final cached = await _cache.read(cacheKey);
+      if (conversationEpoch != _conversationEpoch) return;
       if (cached != null) {
         cachedResponse = aiResponseFromMap(cached);
         if (cachedResponse != null) {
@@ -183,6 +314,7 @@ class AiController extends StateNotifier<AiState> {
                 AiChatMessage.assistant(replyText ?? '', fromCache: true),
               ]),
             );
+            _persistConversation();
             return;
           } else {
             cachedResponse = null;
@@ -193,12 +325,7 @@ class AiController extends StateNotifier<AiState> {
       // Ignore cache read failures — proceed with a live request.
       cachedResponse = null;
     }
-
-    state = AiState(
-      status: AiStatus.loading,
-      currentPrompt: trimmed,
-      messages: messages,
-    );
+    if (conversationEpoch != _conversationEpoch) return;
 
     // Build context automatically if not provided and we have home sections
     final AiQueryContext finalContext =
@@ -215,6 +342,7 @@ class AiController extends StateNotifier<AiState> {
         context: finalContext,
         conversationHistory: conversationHistory,
       );
+      if (conversationEpoch != _conversationEpoch) return;
       final sections = _mapper.toHomeSections(response);
       final text = response.text;
 
@@ -224,6 +352,7 @@ class AiController extends StateNotifier<AiState> {
       } catch (_) {
         // Ignore cache write failures
       }
+      if (conversationEpoch != _conversationEpoch) return;
 
       if (sections.isEmpty && (text == null || text.trim().isEmpty)) {
         _lastInteraction = _now();
@@ -237,6 +366,7 @@ class AiController extends StateNotifier<AiState> {
             ),
           ]),
         );
+        _persistConversation();
       } else {
         _lastInteraction = _now();
         state = AiState(
@@ -254,8 +384,10 @@ class AiController extends StateNotifier<AiState> {
             ),
           ]),
         );
+        _persistConversation();
       }
     } catch (error) {
+      if (conversationEpoch != _conversationEpoch) return;
       // On network failure, show cached results if available
       if (cachedResponse != null) {
         final sections = _mapper.toHomeSections(cachedResponse);
@@ -275,6 +407,7 @@ class AiController extends StateNotifier<AiState> {
             ),
           ]),
         );
+        _persistConversation();
       } else {
         _lastInteraction = _now();
         state = AiState(
@@ -286,6 +419,7 @@ class AiController extends StateNotifier<AiState> {
             AiChatMessage.assistant(_userFacingMessage(error)),
           ]),
         );
+        _persistConversation();
       }
     }
   }
@@ -306,8 +440,10 @@ class AiController extends StateNotifier<AiState> {
 
   /// Returns the controller to its pristine idle state.
   void reset() {
+    _conversationEpoch++;
     _lastInteraction = null;
     state = const AiState();
+    _clearPersistedConversation();
   }
 
   /// Translates a thrown failure into a message that is safe to display.

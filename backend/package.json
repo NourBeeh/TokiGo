@@ -13,7 +13,6 @@
     "migration:show": "typeorm-ts-node-commonjs migration:show -d src/database/data-source.ts",
     "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts",
     "seed:home": "node scripts/seed-home.js",
-    "seed:admin": "node scripts/seed-admin.js",
     "seed:home:clean": "node scripts/clean-seed-home.js",
     "seed:home:real": "node scripts/seed-home-real.js",
     "destinations:add": "node scripts/add-destination-cities.js",

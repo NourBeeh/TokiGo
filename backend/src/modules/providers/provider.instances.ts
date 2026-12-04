@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 /**
  * providerKey -> provider instance map for every known adapter, active or not.
  *
- * The registry only holds ACTIVE providers (admin-managed), while health
+ * The registry only holds ACTIVE providers (configuration-managed), while health
  * checks and rebuilds must be able to reach disabled instances too — hence
  * this separate registry of everything the module constructs.
  */

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:tokigo/app/config/app_config.dart';
 import 'package:tokigo/core/auth/auth_provider.dart';
@@ -112,14 +111,6 @@ class SettingsPage extends ConsumerWidget {
                                 user.email,
                               ),
                             ),
-                            if (user.isAdmin) ...<Widget>[
-                              const _GroupDivider(),
-                              _SettingsRow(
-                                icon: Icons.admin_panel_settings_outlined,
-                                label: l10n.adminPanel,
-                                onTap: () => context.push('/admin'),
-                              ),
-                            ],
                           ],
                         ),
                       ],
@@ -199,7 +190,6 @@ class SettingsPage extends ConsumerWidget {
                           ),
                         ],
                       ),
-
                     ],
                   ),
                 ),

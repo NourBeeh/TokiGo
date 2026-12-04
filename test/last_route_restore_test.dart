@@ -22,7 +22,6 @@ void main() {
       '/search',
       '/explore',
       '/trip-builder',
-      '/admin',
     ]) {
       expect(LastRouteStore.isRestorable(p), isTrue, reason: p);
     }
@@ -39,6 +38,7 @@ void main() {
       '/onboarding',
       '/auth',
       '/ai-chat',
+      '/admin',
       '/admin/panel',
       '',
       'not-a-path',

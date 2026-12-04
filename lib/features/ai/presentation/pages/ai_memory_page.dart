@@ -199,10 +199,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Pressable.wrap(
-              child: TextButton(
-                onPressed: onRetry,
-                child: Text(l10n.adminRetry),
-              ),
+              child: TextButton(onPressed: onRetry, child: Text(l10n.retry)),
             ),
           ],
         ),
@@ -384,7 +381,7 @@ class _ClearAllBar extends StatelessWidget {
           Pressable.wrap(
             child: TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.adminCancel),
+              child: Text(l10n.cancel),
             ),
           ),
           Pressable.wrap(
@@ -622,7 +619,7 @@ class _MemoryEditorSheetState extends State<_MemoryEditorSheet> {
                   foregroundColor: context.tokigoColors.onPrimary,
                 ),
                 onPressed: _save,
-                child: Text(l10n.adminSave),
+                child: Text(l10n.save),
               ),
             ),
           ),

@@ -166,14 +166,12 @@ flutter:
     - assets/icon/packages_parasol_1024.png
     - assets/icon/packages_parasol_dark_1024.png
 
-  # Premium type system: Manrope (Latin) + Cairo (Arabic), variable fonts.
+  # Manrope is reserved for the fixed Latin wordmark; ordinary text uses
+  # platform-native per-script font fallback.
   fonts:
     - family: Manrope
       fonts:
         - asset: assets/fonts/Manrope-Variable.ttf
-    - family: Cairo
-      fonts:
-        - asset: assets/fonts/Cairo-Variable.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

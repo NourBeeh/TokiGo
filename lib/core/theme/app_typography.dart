@@ -5,9 +5,9 @@ import 'tokigo_colors.dart';
 
 /// Typography scale for TokiGo — "Warm Editorial" (reference A).
 ///
-/// A premium, travel-magazine type system built on Manrope (Latin) with
-/// Cairo as the Arabic counterpart. Variable fonts are bundled, so every
-/// weight from 400-800 renders without extra assets.
+/// A platform-native type system. Text styles define hierarchy and color but
+/// leave font selection to Flutter's platform-specific font fallback, which
+/// chooses glyphs per script within mixed-language text.
 ///
 /// The ladder is WIDER at the top than a typical app scale: a 36px display
 /// and a 28px w800 headline carry the editorial voice, while the body and
@@ -24,12 +24,6 @@ class AppTypography {
 
   final Color textColor;
   final Color textMutedColor;
-
-  // ---------------------------------------------------------------------------
-  // Font families
-  // ---------------------------------------------------------------------------
-  static const String fontFamily = 'Manrope';
-  static const String fontFamilyFallback = 'Cairo';
 
   // ---------------------------------------------------------------------------
   // Font sizes
@@ -55,69 +49,32 @@ class AppTypography {
   static const FontWeight weightBold = FontWeight.w700;
   static const FontWeight weightExtraBold = FontWeight.w800;
 
-  /// Tracks whether the active session renders Arabic copy (RTL) so the type
-  /// system can swap to Cairo. Set by the app's locale observer.
-  static bool _isArabicLocale = false;
-
-  // ignore: avoid_setters_without_getters
-  static set isArabicLocale(bool value) => _isArabicLocale = value;
-
   TextStyle _style({
     required double size,
     required FontWeight weight,
     Color? color,
     double? height,
-    double? letterSpacing,
   }) {
-    final isArabic = _isArabicLocale;
     return TextStyle(
       fontSize: size,
       fontWeight: weight,
       color: color ?? textColor,
       height: height,
-      letterSpacing: isArabic ? 0 : letterSpacing,
-      fontFamily: isArabic ? fontFamilyFallback : fontFamily,
-      fontFamilyFallback: const <String>[
-        'Manrope',
-        'Cairo',
-        '.SF Pro Text',
-        'Roboto',
-      ],
     );
   }
 
-  TextStyle get display => _style(
-    size: fontSizeDisplay,
-    weight: weightExtraBold,
-    height: 1.10,
-    letterSpacing: -0.6,
-  );
-  TextStyle get headline => _style(
-    size: fontSizeHeadline,
-    weight: weightExtraBold,
-    height: 1.15,
-    letterSpacing: -0.5,
-  );
-  TextStyle get title => _style(
-    size: fontSizeTitle,
-    weight: weightBold,
-    height: 1.20,
-    letterSpacing: -0.3,
-  );
-  TextStyle get titleMedium => _style(
-    size: fontSizeTitleMedium,
-    weight: weightBold,
-    height: 1.25,
-    letterSpacing: -0.2,
-  );
+  TextStyle get display =>
+      _style(size: fontSizeDisplay, weight: weightExtraBold, height: 1.10);
+  TextStyle get headline =>
+      _style(size: fontSizeHeadline, weight: weightExtraBold, height: 1.15);
+  TextStyle get title =>
+      _style(size: fontSizeTitle, weight: weightBold, height: 1.20);
+  TextStyle get titleMedium =>
+      _style(size: fontSizeTitleMedium, weight: weightBold, height: 1.25);
   TextStyle get bodyLarge =>
       _style(size: fontSizeBodyLarge, weight: weightRegular, height: 1.40);
-  TextStyle get bodyLargeMedium => _style(
-    size: fontSizeBodyLarge,
-    weight: weightSemibold,
-    height: 1.35,
-    letterSpacing: -0.1,
-  );
+  TextStyle get bodyLargeMedium =>
+      _style(size: fontSizeBodyLarge, weight: weightSemibold, height: 1.35);
   TextStyle get body =>
       _style(size: fontSizeBody, weight: weightRegular, height: 1.45);
   TextStyle get bodyMedium =>
@@ -131,16 +88,11 @@ class AppTypography {
     weight: weightSemibold,
     color: textMutedColor,
     height: 1.20,
-    letterSpacing: 0.3,
   );
 
   /// The oversized price on a detail card — the loudest number in the app.
-  TextStyle get priceHero => _style(
-    size: fontSizePriceHero,
-    weight: weightExtraBold,
-    height: 1.05,
-    letterSpacing: -1.0,
-  );
+  TextStyle get priceHero =>
+      _style(size: fontSizePriceHero, weight: weightExtraBold, height: 1.05);
 
   /// Builds a full [TextTheme] wired to the active palette.
   TextTheme buildTextTheme() {

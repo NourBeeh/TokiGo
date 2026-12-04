@@ -10,7 +10,7 @@ export type ProviderVertical = 'flight' | 'hotel' | 'car';
 /**
  * Keeps the in-memory ProviderRegistryImpl in sync with the persisted
  * `providers` table. The table is the single source of truth for which
- * provider serves each vertical and in which order (admin workstream ADM-B1).
+ * provider serves each vertical and in which order.
  */
 @Injectable()
 export class RegistrySyncService {
@@ -94,7 +94,7 @@ export class RegistrySyncService {
     this.registry.setCarProviders(byVertical.car);
   }
 
-  /** Seeds + rebuilds in one call; used at boot and after admin mutations. */
+  /** Seeds + rebuilds the registry in one call. */
   async refresh(): Promise<void> {
     await this.seedDefaults();
     await this.syncFromDatabase();

@@ -44,12 +44,13 @@ class _FailingMemoryRepository implements MemoryRepository {
       throw UnimplementedError();
 
   @override
-  Future<ApiResult<void>> clearMyMemories() async =>
-      throw UnimplementedError();
+  Future<ApiResult<void>> clearMyMemories() async => throw UnimplementedError();
 }
 
 void main() {
-  testWidgets('shows the load error instead of the empty state', (tester) async {
+  testWidgets('shows the load error instead of the empty state', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -74,13 +75,17 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text(AppLocalizations.of(tester.element(find.byType(AiMemoryPage)))!
-          .aiMemoryEmpty),
+      find.text(
+        AppLocalizations.of(
+          tester.element(find.byType(AiMemoryPage)),
+        )!.aiMemoryEmpty,
+      ),
       findsNothing,
     );
     expect(
-      find.text(AppLocalizations.of(tester.element(find.byType(AiMemoryPage)))!
-          .adminRetry),
+      find.text(
+        AppLocalizations.of(tester.element(find.byType(AiMemoryPage)))!.retry,
+      ),
       findsOneWidget,
     );
   });

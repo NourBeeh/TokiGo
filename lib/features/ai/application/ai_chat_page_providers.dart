@@ -4,6 +4,7 @@ import 'package:tokigo/core/ai/ai_assistant_service.dart';
 import 'package:tokigo/core/auth/auth_provider.dart';
 import 'package:tokigo/core/network/api_client.dart';
 import 'package:tokigo/core/network/http_api_client.dart';
+import 'package:tokigo/core/profile/profile_repository.dart';
 import 'package:tokigo/core/storage/secure_token_storage_provider.dart';
 import 'package:tokigo/shared/providers/locale_provider.dart';
 import 'package:tokigo/features/ai/application/ai_chat_guest_only_cache.dart';
@@ -13,6 +14,7 @@ import 'package:tokigo/features/ai/application/ai_state.dart';
 import 'package:tokigo/features/ai/application/chat_search_pipeline.dart';
 import 'package:tokigo/features/ai/data/ai_chat_repository.dart';
 import 'package:tokigo/features/ai/data/ai_chat_repository_impl.dart';
+import 'package:tokigo/features/ai/data/ai_conversation_memory_store.dart';
 import 'package:tokigo/features/ai/domain/ai_home_mapper.dart';
 import 'package:tokigo/features/search/application/providers/hotel_car_providers.dart'
     show hotelSearchControllerProvider, carSearchControllerProvider;
@@ -60,15 +62,38 @@ final aiChatHomeMapperProvider = Provider<AiHomeMapper>((ref) {
 
 /// Loads the signed-in traveller's explicit AI preferences through the
 /// existing profile repository, outside the presentation page.
+final aiChatProfileProvider = FutureProvider.autoDispose<ProfileView?>((
+  ref,
+) async {
+  if (ref.watch(authUserProvider) == null) return null;
+  return ref.watch(profileRepositoryProvider).fetchProfile();
+});
+
 final aiChatExplicitPreferencesProvider =
     FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
       if (ref.watch(authUserProvider) == null) return null;
-      final profile = await ref
-          .watch(profileRepositoryProvider)
-          .fetchProfile();
+      final profile = await ref.watch(aiChatProfileProvider.future);
       if (profile?.personalizationEnabled != true) return null;
-      return profile?.explicitPreferences?.toMap();
+      return profile?.explicitPreferences?.toMap() ?? <String, dynamic>{};
     });
+
+/// `null` means the profile could not be checked; only an explicit `false`
+/// should erase a previously saved local transcript.
+final aiChatPersonalizationEnabledProvider = FutureProvider.autoDispose<bool?>((
+  ref,
+) async {
+  if (ref.watch(authUserProvider) == null) return null;
+  final profile = await ref.watch(aiChatProfileProvider.future);
+  return profile?.personalizationEnabled;
+});
+
+/// Encrypted Hive transcript store. It is opened only for authenticated
+/// conversations and keeps a separate record for each account.
+final aiConversationMemoryStoreProvider = Provider<AiConversationMemoryStore>((
+  ref,
+) {
+  return HiveAiConversationMemoryStore();
+});
 
 /// The conversation page's reactive state — the EXISTING [AiController]
 /// (cache, retry, idle-expiry, rolling cap) driven by the 2C-C2 adapter,
@@ -77,7 +102,12 @@ final aiChatControllerProvider = StateNotifierProvider<AiController, AiState>((
   ref,
 ) {
   final tokenStorage = ref.watch(secureTokenStorageProvider);
-  return AiController(
+  final userId = ref.watch(authUserProvider)?.id;
+  final AiConversationMemoryStore conversationStore = ref.watch(
+    aiConversationMemoryStoreProvider,
+  );
+
+  final controller = AiController(
     service: ref.watch(aiChatServiceAdapterProvider),
     mapper: ref.watch(aiChatHomeMapperProvider),
     cache: AiChatGuestOnlyCache(
@@ -90,5 +120,41 @@ final aiChatControllerProvider = StateNotifierProvider<AiController, AiState>((
       carSearch: ref.watch(carSearchControllerProvider.notifier),
       languageCode: () => ref.read(localeProvider).languageCode,
     ),
+    conversationMemoryStore: conversationStore,
+    conversationScope: userId,
+    canPersistConversation: userId == null || userId.isEmpty
+        ? null
+        : () async {
+            if (ref.read(authUserProvider)?.id != userId) return false;
+            try {
+              final preferences = await ref.read(
+                aiChatExplicitPreferencesProvider.future,
+              );
+              return preferences != null &&
+                  ref.read(authUserProvider)?.id == userId;
+            } catch (_) {
+              return false;
+            }
+          },
   );
+
+  if (userId != null && userId.isNotEmpty) {
+    // An explicit personalization opt-out also removes the in-memory and
+    // persisted transcript, so a later opt-in cannot restore old context.
+    ref.listen<AsyncValue<bool?>>(aiChatPersonalizationEnabledProvider, (
+      _,
+      next,
+    ) {
+      final bool optedOut = next.when(
+        data: (enabled) => enabled == false,
+        error: (_, _) => false,
+        loading: () => false,
+      );
+      if (optedOut && ref.read(authUserProvider)?.id == userId) {
+        controller.reset();
+      }
+    }, fireImmediately: true);
+  }
+
+  return controller;
 });

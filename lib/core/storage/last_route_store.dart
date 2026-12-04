@@ -39,7 +39,6 @@ class LastRouteStore {
     '/search',
     '/explore',
     '/trip-builder',
-    '/admin',
   };
 
   /// Whether [location] (with optional query) may be restored.

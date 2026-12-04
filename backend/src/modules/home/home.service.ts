@@ -40,9 +40,8 @@ export class HomeService {
       where: { isVisible: true },
       order: { order: 'ASC' },
     });
-    // Admin workstream (ADM-B1): drafts, not-yet-published and expired
-    // content never reach the public feed. Undefined fields (legacy rows,
-    // tests) are treated as published.
+    // Draft, not-yet-published and expired content never reaches the public
+    // feed. Undefined fields (legacy rows, tests) are treated as published.
     const now = new Date();
     const liveSections = sections.filter((section) => isLive(section, now));
     if (liveSections.length === 0) {

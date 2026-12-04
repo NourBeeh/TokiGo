@@ -68,10 +68,7 @@ void main() {
       WidgetTester tester,
     ) async {
       const double size = AppTypography.fontSizeHeadline;
-      await pumpMark(
-        tester,
-        base: const TextStyle(fontSize: size, fontFamily: 'Cairo'),
-      );
+      await pumpMark(tester, base: const TextStyle(fontSize: size));
 
       expect(
         styleOf(tester, 'Toki').letterSpacing,
@@ -87,19 +84,16 @@ void main() {
       );
     });
 
-    testWidgets('keeps its letterforms in an Arabic (RTL) session', (
+    testWidgets('keeps its Latin letterforms in an RTL layout', (
       WidgetTester tester,
     ) async {
-      AppTypography.isArabicLocale = true;
-      addTearDown(() => AppTypography.isArabicLocale = false);
-
       await pumpMark(
         tester,
         base: AppTypography.forLight().title,
         direction: TextDirection.rtl,
       );
 
-      // Copy turns to Cairo in Arabic; the logotype must not.
+      // The fixed wordmark is independent of the platform text fallback.
       expect(styleOf(tester, 'Toki').fontFamily, 'Manrope');
       expect(styleOf(tester, 'Go').fontFamily, 'Manrope');
       expect(

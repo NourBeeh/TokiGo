@@ -1,4 +1,3 @@
-import { AdminService } from '../src/modules/admin/admin.service';
 import { HomeService } from '../src/modules/home/home.service';
 import {
   CARD_CURRENCY_KEYS,
@@ -193,69 +192,8 @@ describe('P0-S4 / L2 home card prices', () => {
     });
   });
 
-  describe('admin write path', () => {
-    function makeAdmin() {
-      const sections = { findOne: jest.fn().mockResolvedValue({ id: 's1' }) };
-      const cards = {
-        create: jest.fn((value) => value),
-        save: jest.fn((value) => Promise.resolve({ id: 'c1', ...value })),
-        find: jest.fn().mockResolvedValue([]),
-        findOne: jest.fn(),
-      };
-      const audit = {
-        create: jest.fn((value) => value),
-        save: jest.fn((value) => Promise.resolve(value)),
-      };
-      const service = new AdminService(
-        sections as any,
-        cards as any,
-        audit as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-      );
-      return { service, cards };
-    }
-
-    it('strips price keys on create', async () => {
-      const { service, cards } = makeAdmin();
-
-      const saved = await service.createCard({
-        sectionId: 's1',
-        cardType: 'stay',
-        content: { title: 'X', price: 999, rawPrice: 888 },
-        order: 1,
-      } as any);
-
-      expect(saved.content).toEqual({ title: 'X' });
-      expect(cards.create).toHaveBeenCalledWith(
-        expect.objectContaining({ content: { title: 'X' } }),
-      );
-    });
-
-    it('strips price keys left on the row by an earlier write, on update', async () => {
-      const { service, cards } = makeAdmin();
-      cards.findOne.mockResolvedValue({
-        id: 'c1',
-        sectionId: 's1',
-        cardType: 'stay',
-        order: 1,
-        isVisible: true,
-        status: 'published',
-        content: { title: 'X', price: 999, rawPrice: 888 },
-      });
-
-      const saved = await service.updateCard('c1', {
-        content: { subtitle: 'Y' },
-      } as any);
-
-      expect(saved.content).toEqual({ title: 'X', subtitle: 'Y' });
-    });
-  });
-
   describe('table-driven price policy', () => {
-    // Every alias the policy knows, in the casings a provider/admin might use.
+    // Every alias the policy knows, in the casings a provider might use.
     const exactAliases = [
       'price',
       'Price',

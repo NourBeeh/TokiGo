@@ -690,7 +690,7 @@ class ChatBubble extends StatelessWidget {
                   textStyle: Theme.of(context).textTheme.labelLarge,
                 ),
                 onPressed: onRetry,
-                child: Text(AppLocalizations.of(context)!.adminRetry),
+                child: Text(AppLocalizations.of(context)!.retry),
               ),
             ),
           ),

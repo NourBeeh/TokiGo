@@ -90,30 +90,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askAssistantTitle => 'Ask your assistant';
 
   @override
-  String get askAssistantSubtitle =>
-      'Need help choosing? Compare these options with AI';
+  String get askAssistantSubtitle => 'Need help choosing? Compare these options with AI';
 
   @override
-  String askAssistantFlightPrompt(
-    String origin,
-    String destination,
-    String date,
-  ) {
+  String askAssistantFlightPrompt(String origin, String destination, String date) {
     return 'Help me choose between these flight results from $origin to $destination on $date';
   }
 
   @override
-  String askAssistantHotelPrompt(
-    String destination,
-    String checkIn,
-    String checkOut,
-  ) {
+  String askAssistantHotelPrompt(String destination, String checkIn, String checkOut) {
     return 'Help me choose between these hotel results in $destination from $checkIn to $checkOut';
   }
 
   @override
-  String get aiSearchNoSuggestions =>
-      'No suggestions right now. Try a different prompt.';
+  String get aiSearchNoSuggestions => 'No suggestions right now. Try a different prompt.';
 
   @override
   String get aiSearchError => 'Something went wrong. Please try again.';
@@ -198,8 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSearchCompareCancel => 'Cancel';
 
   @override
-  String get aiSearchCompareSameType =>
-      'Pick products of the same type to compare.';
+  String get aiSearchCompareSameType => 'Pick products of the same type to compare.';
 
   @override
   String get aiSearchCompareMissing => '—';
@@ -265,8 +254,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchPromptTitle => 'Where to next?';
 
   @override
-  String get searchPromptSubtitle =>
-      'Plan a city break, beach escape or weekend getaway.';
+  String get searchPromptSubtitle => 'Plan a city break, beach escape or weekend getaway.';
 
   @override
   String get searchAllServices => 'All services';
@@ -319,8 +307,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
-  String get authSubtitle =>
-      'Keep your trips, wishlist and preferences in one account.';
+  String get authSubtitle => 'Keep your trips, wishlist and preferences in one account.';
 
   @override
   String get continueWithGoogle => 'Continue with Google';
@@ -332,8 +319,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInSheetTitle => 'Sign in to save';
 
   @override
-  String get signInSheetBody =>
-      'Keep what you love and get the most out of TokiGo.';
+  String get signInSheetBody => 'Keep what you love and get the most out of TokiGo.';
 
   @override
   String get signInSheetBenefitPrice => 'Track prices as they change';
@@ -399,8 +385,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripsEmptyPastTitle => 'No past trips yet';
 
   @override
-  String get tripsEmptyBody =>
-      'Your confirmed bookings appear here automatically.';
+  String get tripsEmptyBody => 'Your confirmed bookings appear here automatically.';
 
   @override
   String tripTravellersCount(int count) {
@@ -417,8 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripNotFoundTitle => 'Trip not found';
 
   @override
-  String get tripNotFoundBody =>
-      'This trip isn\'t in My Trips. Trips appear here once a booking is confirmed in the app.';
+  String get tripNotFoundBody => 'This trip isn\'t in My Trips. Trips appear here once a booking is confirmed in the app.';
 
   @override
   String get tripStatusPending => 'Pending';
@@ -460,8 +444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passengerDetails => 'Passenger details';
 
   @override
-  String get passengerDetailsSubtitle =>
-      'Who is travelling and how to reach you.';
+  String get passengerDetailsSubtitle => 'Who is travelling and how to reach you.';
 
   @override
   String get addOns => 'Add-ons';
@@ -511,182 +494,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueAction => 'Continue';
 
   @override
-  String get adminPanel => 'Admin panel';
-
-  @override
-  String get adminContent => 'Home content';
-
-  @override
-  String get adminProviders => 'API providers';
-
-  @override
-  String get adminAddSection => 'Add section';
-
-  @override
-  String get adminAddCard => 'Add card';
-
-  @override
-  String get adminEditCard => 'Edit card';
-
-  @override
-  String get adminType => 'Card type';
-
-  @override
-  String get adminTitle => 'Title';
-
-  @override
-  String get adminSubtitle => 'Subtitle';
-
-  @override
-  String get adminImageUrl => 'Image URL';
-
-  @override
-  String get adminPrice => 'Price';
-
-  @override
-  String get adminCurrency => 'Currency';
-
-  @override
-  String get adminRating => 'Rating';
-
-  @override
-  String get adminBadge => 'Badge';
-
-  @override
-  String get adminActionLabel => 'Action label';
-
-  @override
-  String get adminStatus => 'Status';
-
-  @override
-  String get adminDraft => 'Draft';
-
-  @override
-  String get adminPublished => 'Published';
-
-  @override
-  String get adminVisible => 'Visible';
-
-  @override
-  String get adminDelete => 'Delete';
-
-  @override
-  String get adminMoveUp => 'Move up';
-
-  @override
-  String get adminMoveDown => 'Move down';
-
-  @override
-  String get adminSave => 'Save';
-
-  @override
-  String get adminCancel => 'Cancel';
-
-  @override
-  String get adminPreview => 'Live preview';
-
-  @override
-  String get adminHealthCheck => 'Health check';
-
-  @override
-  String get adminLatency => 'Latency';
-
-  @override
-  String get adminActive => 'Active';
-
-  @override
-  String get adminPriority => 'Priority';
-
-  @override
-  String get adminRefreshRegistry => 'Apply changes';
-
-  @override
-  String get adminEmpty => 'No content yet. Add your first section.';
-
-  @override
-  String get adminError => 'Something went wrong. Please retry.';
-
-  @override
-  String get adminRetry => 'Retry';
-
-  @override
-  String get adminLoading => 'Loading…';
-
-  @override
-  String get adminSaved => 'Saved';
-
-  @override
-  String get adminFlight => 'Flight';
-
-  @override
-  String get adminHotel => 'Hotel';
-
-  @override
-  String get adminCar => 'Car';
-
-  @override
-  String get adminPackage => 'Package';
-
-  @override
-  String get adminDestination => 'Destination';
-
-  @override
-  String get adminDeal => 'Deal';
-
-  @override
-  String get adminTabletOnlyTitle => 'Open the admin panel on a bigger screen';
-
-  @override
-  String get adminTabletOnlyBody =>
-      'The admin tables need at least 480pt of width. Open TokiGo on a tablet or a desktop browser to manage content and providers.';
-
-  @override
-  String get adminTableSection => 'Section';
-
-  @override
-  String get adminTableCards => 'Cards';
-
-  @override
-  String get adminTableStatus => 'Status';
-
-  @override
-  String get adminTableProvider => 'Provider';
-
-  @override
-  String get adminTablePriority => 'Priority';
-
-  @override
-  String get adminTableLatency => 'Latency';
-
-  @override
-  String get adminHealthy => 'Healthy';
-
-  @override
-  String get adminUnhealthy => 'Unhealthy';
-
-  @override
-  String get adminUnknown => 'Unknown';
-
-  @override
-  String get adminFallback => 'Fallback';
-
-  @override
-  String get adminLayout => 'Layout';
-
-  @override
-  String get adminPriorityUp => 'Raise priority';
-
-  @override
-  String get adminPriorityDown => 'Lower priority';
-
-  @override
-  String get adminToggleCards => 'Show the section\'s cards';
-
-  @override
-  String get adminNoProviders =>
-      'No provider is configured for this vertical yet.';
-
-  @override
   String get settingsAccount => 'Account';
 
   @override
@@ -723,12 +530,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiMemorySubtitle => 'AI Memory';
 
   @override
-  String get aiMemorySignInPrompt =>
-      'Sign in to see and manage what the AI remembers about you.';
+  String get aiMemorySignInPrompt => 'Sign in to see and manage what the AI remembers about you.';
 
   @override
-  String get aiMemoryEmpty =>
-      'Nothing yet. Facts you share with the AI assistant will appear here.';
+  String get aiMemoryEmpty => 'Nothing yet. Facts you share with the AI assistant will appear here.';
 
   @override
   String get aiMemoryEdit => 'Edit';
@@ -743,8 +548,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiMemoryClearAll => 'Clear all';
 
   @override
-  String get aiMemoryClearAllConfirm =>
-      'Remove every fact listed here? Your profile and travel history are not affected.';
+  String get aiMemoryClearAllConfirm => 'Remove every fact listed here? Your profile and travel history are not affected.';
 
   @override
   String get aiMemoryClearedAll => 'All facts removed.';
@@ -783,12 +587,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceStop => 'Stop voice search';
 
   @override
-  String get voiceErrorPermission =>
-      'Microphone permission is needed for voice search.';
+  String get voiceErrorPermission => 'Microphone permission is needed for voice search.';
 
   @override
-  String get voiceErrorUnavailable =>
-      'Voice search is not available on this device.';
+  String get voiceErrorUnavailable => 'Voice search is not available on this device.';
 
   @override
   String get voiceErrorEmpty => 'Didn\'t catch that — try speaking again.';
@@ -797,22 +599,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingHeroTitle => 'Your Next Adventure Awaits';
 
   @override
-  String get onboardingHeroBody =>
-      'Book flights, hotels, and more — all in one place.';
+  String get onboardingHeroBody => 'Book flights, hotels, and more — all in one place.';
 
   @override
   String get onboardingAiTitle => 'Your AI travel companion';
 
   @override
-  String get onboardingAiBody =>
-      'Ask anything: plan a weekend, find cheaper alternatives, compare offers.';
+  String get onboardingAiBody => 'Ask anything: plan a weekend, find cheaper alternatives, compare offers.';
 
   @override
   String get onboardingBagTitle => 'All your trips in one bag';
 
   @override
-  String get onboardingBagBody =>
-      'Every booking lands in one place — with readiness checks and price watches.';
+  String get onboardingBagBody => 'Every booking lands in one place — with readiness checks and price watches.';
 
   @override
   String get onboardingGetStarted => 'Get started';
@@ -836,15 +635,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packagesUnavailableTitle => 'Holidays are coming soon';
 
   @override
-  String get packagesUnavailableBody =>
-      'We are onboarding package providers. Flights and hotels are live today.';
+  String get packagesUnavailableBody => 'We are onboarding package providers. Flights and hotels are live today.';
 
   @override
   String get carsUnavailableTitle => 'Cars Rental is coming soon';
 
   @override
-  String get carsUnavailableBody =>
-      'We are onboarding car-rental providers. Flights and stays are live today.';
+  String get carsUnavailableBody => 'We are onboarding car-rental providers. Flights and stays are live today.';
 
   @override
   String get findFlights => 'Find flights';
@@ -865,8 +662,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSomethingWentWrong => 'Something went wrong. Please try again.';
 
   @override
-  String get aiNoSuggestions =>
-      'No suggestions right now. Try a different prompt.';
+  String get aiNoSuggestions => 'No suggestions right now. Try a different prompt.';
 
   @override
   String get aiTryAgain => 'Try again';
@@ -920,8 +716,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingChooseAnotherOffer => 'Choose another offer';
 
   @override
-  String get bookingPriceChangeDeclined =>
-      'You declined the updated price. Choose another offer to continue.';
+  String get bookingPriceChangeDeclined => 'You declined the updated price. Choose another offer to continue.';
 
   @override
   String get bookingPreviousPrice => 'Previous price';
@@ -936,8 +731,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingConditionsChanged => 'Conditions changed';
 
   @override
-  String get bookingNoChargeYet =>
-      'No booking has been made at the updated price.';
+  String get bookingNoChargeYet => 'No booking has been made at the updated price.';
 
   @override
   String get bookingTermFareConditions => 'Fare conditions';
@@ -976,16 +770,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingViewTrip => 'View my trip';
 
   @override
-  String get bookingOfferUnavailable =>
-      'This offer is no longer available. Please pick another.';
+  String get bookingOfferUnavailable => 'This offer is no longer available. Please pick another.';
 
   @override
-  String get bookingOfferExpired =>
-      'This offer has expired. Please search again.';
+  String get bookingOfferExpired => 'This offer has expired. Please search again.';
 
   @override
-  String get bookingRevalidationFailed =>
-      'We could not re-check this offer. Please try again.';
+  String get bookingRevalidationFailed => 'We could not re-check this offer. Please try again.';
 
   @override
   String get carPickupLocation => 'Pickup location';
@@ -994,8 +785,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapViewComingSoon => 'Map view coming soon';
 
   @override
-  String get mapIntegrationUnavailable =>
-      'Map integration is not yet available. Switch back to the list view to see the results.';
+  String get mapIntegrationUnavailable => 'Map integration is not yet available. Switch back to the list view to see the results.';
 
   @override
   String get carDropoffLocation => 'Dropoff location';
@@ -1073,8 +863,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingAccompanyingAdultLabel => 'Travels with';
 
   @override
-  String get bookingAccompanyingAdultRequired =>
-      'Choose the adult this infant travels with';
+  String get bookingAccompanyingAdultRequired => 'Choose the adult this infant travels with';
 
   @override
   String get bookingPhoneCountryCodeLabel => 'Country code';
@@ -1107,22 +896,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carIdleBody => 'Compare car rentals at pickup points worldwide';
 
   @override
-  String get carNoMatchesBody =>
-      'Try widening the price range or clearing filters';
+  String get carNoMatchesBody => 'Try widening the price range or clearing filters';
 
   @override
   String get carNoCarsBody => 'Try a different location or dates';
 
   @override
-  String get offlineShowingCached =>
-      'You are offline — showing the last saved data';
+  String get offlineShowingCached => 'You are offline — showing the last saved data';
 
   @override
   String get homePriceUnverified => 'Price not verified';
 
   @override
-  String get homePriceUpdateFailed =>
-      'Unable to update the price. Check your connection and try again.';
+  String get homePriceUpdateFailed => 'Unable to update the price. Check your connection and try again.';
 
   @override
   String get homeCompleteYourTrip => 'Complete your trip';
@@ -1177,8 +963,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripCancelTitle => 'Cancel this booking?';
 
   @override
-  String get tripCancelBody =>
-      'The provider decides whether this booking can be cancelled. If it cannot, it will say why.';
+  String get tripCancelBody => 'The provider decides whether this booking can be cancelled. If it cannot, it will say why.';
 
   @override
   String get tripCancelConfirm => 'Cancel booking';
@@ -1193,25 +978,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileGuestSavedPlaces => 'Saved places';
 
   @override
-  String get profileGuestSavedPlacesBody =>
-      'The stays you saved with the heart are on this device — no account needed.';
+  String get profileGuestSavedPlacesBody => 'The stays you saved with the heart are on this device — no account needed.';
 
   @override
   String get retry => 'Retry';
 
   @override
+  String get cancel => 'Cancel';
+
+  @override
   String get addOnsProviderTitle => 'Add-ons are priced by the provider';
 
   @override
-  String get addOnsProviderBody =>
-      'Extra bags, seats and meals are sold by the airline for your specific fare. They will appear here with the airline\'s own prices once that feed is connected — we never estimate a price.';
+  String get addOnsProviderBody => 'Extra bags, seats and meals are sold by the airline for your specific fare. They will appear here with the airline\'s own prices once that feed is connected — we never estimate a price.';
 
   @override
   String get notificationsEmptyTitle => 'No notifications yet';
 
   @override
-  String get notificationsEmptyBody =>
-      'Real booking updates will appear here when a booking is confirmed, fails, is cancelled or needs attention.';
+  String get notificationsEmptyBody => 'Real booking updates will appear here when a booking is confirmed, fails, is cancelled or needs attention.';
 
   @override
   String get notificationToday => 'Today';
@@ -1223,8 +1008,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationUnread => 'Unread';
 
   @override
-  String get notificationsLoadFailed =>
-      'We couldn\'t load notifications. Check your connection and try again.';
+  String get notificationsLoadFailed => 'We couldn\'t load notifications. Check your connection and try again.';
 
   @override
   String get notificationRetry => 'Try again';
@@ -1233,43 +1017,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationBookingConfirmedTitle => 'Booking confirmed';
 
   @override
-  String get notificationBookingConfirmedBody =>
-      'Your booking is confirmed. Open My Trips for details.';
+  String get notificationBookingConfirmedBody => 'Your booking is confirmed. Open My Trips for details.';
 
   @override
   String get notificationBookingFailedTitle => 'Booking not completed';
 
   @override
-  String get notificationBookingFailedBody =>
-      'Your booking could not be confirmed. Review your trip or try again.';
+  String get notificationBookingFailedBody => 'Your booking could not be confirmed. Review your trip or try again.';
 
   @override
   String get notificationBookingCancelledTitle => 'Booking cancelled';
 
   @override
-  String get notificationBookingCancelledBody =>
-      'This booking was cancelled. Open My Trips for details.';
+  String get notificationBookingCancelledBody => 'This booking was cancelled. Open My Trips for details.';
 
   @override
   String get notificationBookingExpiredTitle => 'Booking expired';
 
   @override
-  String get notificationBookingExpiredBody =>
-      'This booking has expired. Search again to find an available offer.';
+  String get notificationBookingExpiredBody => 'This booking has expired. Search again to find an available offer.';
 
   @override
   String get notificationBookingPendingTitle => 'Booking needs attention';
 
   @override
-  String get notificationBookingPendingBody =>
-      'We are checking your booking status. The latest update will appear here.';
+  String get notificationBookingPendingBody => 'We are checking your booking status. The latest update will appear here.';
 
   @override
   String get notificationsPermissionTitle => 'Allow notifications';
 
   @override
-  String get notificationsPermissionBody =>
-      'We\'ll send booking updates, price alerts and check-in reminders. You can change this anytime in Settings.';
+  String get notificationsPermissionBody => 'We\'ll send booking updates, price alerts and check-in reminders. You can change this anytime in Settings.';
 
   @override
   String get notificationsPermissionAllow => 'Allow notifications';
@@ -1281,8 +1059,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unifiedPermissionTitle => 'Location and notifications';
 
   @override
-  String get unifiedPermissionBody =>
-      'Enable location for nearby stays and notifications for booking updates and price alerts.';
+  String get unifiedPermissionBody => 'Enable location for nearby stays and notifications for booking updates and price alerts.';
 
   @override
   String get unifiedPermissionAllow => 'Continue';
@@ -1291,8 +1068,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wishlistEmptyTitle => 'Nothing saved yet';
 
   @override
-  String get wishlistEmptyBody =>
-      'Tap the heart on a hotel, flight or package to keep it here. Saved items show the provider\'s own price.';
+  String get wishlistEmptyBody => 'Tap the heart on a hotel, flight or package to keep it here. Saved items show the provider\'s own price.';
 
   @override
   String wishlistSavedCount(int count) {
@@ -1330,8 +1106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripBuilderSelected => 'Your trip selections';
 
   @override
-  String get tripBuilderEmpty =>
-      'Choose a hotel, flight, or car to add it here.';
+  String get tripBuilderEmpty => 'Choose a hotel, flight, or car to add it here.';
 
   @override
   String get tripBuilderSubtitle => 'Plan your trip';
@@ -1343,8 +1118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripBuilderTotal => 'Current total';
 
   @override
-  String get tripBuilderTotalNote =>
-      'This total adds the selected offers. Providers may use different currencies, and each item is booked and paid through its provider.';
+  String get tripBuilderTotalNote => 'This total adds the selected offers. Providers may use different currencies, and each item is booked and paid through its provider.';
 
   @override
   String get tripBuilderAddToTrip => 'Add to trip';
@@ -1353,56 +1127,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyTitle => 'No recommendations right now';
 
   @override
-  String get homeEmptyBody =>
-      'We don\'t have hotels to suggest yet. Search a destination instead — or try again in a moment.';
+  String get homeEmptyBody => 'We don\'t have hotels to suggest yet. Search a destination instead — or try again in a moment.';
 
   @override
   String get homeErrorTitle => 'We couldn\'t reach the travel service';
 
   @override
-  String get homeErrorBody =>
-      'Your connection or the provider may be having a moment. Nothing is lost — try again.';
+  String get homeErrorBody => 'Your connection or the provider may be having a moment. Nothing is lost — try again.';
 
   @override
   String get checkoutNoBookingTitle => 'This booking isn\'t ready to pay for';
 
   @override
-  String get checkoutNoBookingBody =>
-      'There is no prepared booking for this trip, so there is nothing to charge. Go back to the booking review and prepare it again.';
+  String get checkoutNoBookingBody => 'There is no prepared booking for this trip, so there is nothing to charge. Go back to the booking review and prepare it again.';
 
   @override
-  String get hotelGuestInvalidTitle =>
-      'Guest details don\'t match this booking';
+  String get hotelGuestInvalidTitle => 'Guest details don\'t match this booking';
 
   @override
-  String get hotelGuestInvalidBody =>
-      'The guest details don\'t match this hotel booking. Go back and re-enter the guests for this stay.';
+  String get hotelGuestInvalidBody => 'The guest details don\'t match this hotel booking. Go back and re-enter the guests for this stay.';
 
   @override
   String get checkoutProviderPrice => 'Trip price (from the provider)';
 
   @override
-  String get paymentFailedBody =>
-      'Your payment was not completed, so nothing was booked and nothing was charged.';
+  String get paymentFailedBody => 'Your payment was not completed, so nothing was booked and nothing was charged.';
 
   @override
-  String get paymentUnavailableBody =>
-      'Payment is not available right now, so nothing was booked. Please try again later.';
+  String get paymentUnavailableBody => 'Payment is not available right now, so nothing was booked. Please try again later.';
 
   @override
-  String get paymentPendingBody =>
-      'Your bank is still verifying this payment. The booking will be confirmed as soon as the payment completes.';
+  String get paymentPendingBody => 'Your bank is still verifying this payment. The booking will be confirmed as soon as the payment completes.';
 
   @override
-  String get bookingConfirmFailedBody =>
-      'The payment was not completed, so the booking was not confirmed. Nothing was booked.';
+  String get bookingConfirmFailedBody => 'The payment was not completed, so the booking was not confirmed. Nothing was booked.';
 
   @override
   String get bookingOutcomePendingTitle => 'Booking is being verified';
 
   @override
-  String get bookingOutcomePendingBody =>
-      'The provider has not confirmed this booking yet. Do not retry the booking or make another payment. We are checking the final status; it will appear in My Trips only after it is confirmed.';
+  String get bookingOutcomePendingBody => 'The provider has not confirmed this booking yet. Do not retry the booking or make another payment. We are checking the final status; it will appear in My Trips only after it is confirmed.';
 
   @override
   String get bookingConfirmLabel => 'Confirm booking';
@@ -1416,15 +1180,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmationNoneTitle => 'No confirmed booking to show';
 
   @override
-  String get confirmationNoneBody =>
-      'This screen shows the booking the provider actually confirmed. Nothing is confirmed for this trip yet.';
+  String get confirmationNoneBody => 'This screen shows the booking the provider actually confirmed. Nothing is confirmed for this trip yet.';
 
   @override
   String get bookingConfirmedTitle => 'Booking confirmed';
 
   @override
-  String get confirmationSubtitle =>
-      'Keep this reference to manage your booking with the provider.';
+  String get confirmationSubtitle => 'Keep this reference to manage your booking with the provider.';
 
   @override
   String get confirmationCopyReference => 'Copy booking reference';
@@ -1593,8 +1355,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get flightIdleTitle => 'Find your flight';
 
   @override
-  String get flightIdleBody =>
-      'Compare fares across airlines for your next trip';
+  String get flightIdleBody => 'Compare fares across airlines for your next trip';
 
   @override
   String get flightEmptyTitle => 'No flights found';
@@ -1627,8 +1388,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchFilteredEmptyBody =>
-      'Try widening the price range or clearing filters';
+  String get searchFilteredEmptyBody => 'Try widening the price range or clearing filters';
 
   @override
   String get searchErrorTitle => 'Connection error';
@@ -1649,8 +1409,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickerNoMatches => 'No matches';
 
   @override
-  String get flightRouteRequired =>
-      'Choose where you are flying from and to first.';
+  String get flightRouteRequired => 'Choose where you are flying from and to first.';
 
   @override
   String get hotelDestination => 'Destination';
@@ -1659,8 +1418,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hotelIdleTitle => 'Find your perfect stay';
 
   @override
-  String get hotelIdleBody =>
-      'Enter your destination and stay dates to browse available hotels and compare their prices and guest ratings.';
+  String get hotelIdleBody => 'Enter your destination and stay dates to browse available hotels and compare their prices and guest ratings.';
 
   @override
   String get hotelEmptyTitle => 'No stays found';
@@ -1786,15 +1544,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreNoCities => 'No cities to explore yet';
 
   @override
-  String get exploreNoCitiesBody =>
-      'Published destination cards will appear here.';
+  String get exploreNoCitiesBody => 'Published destination cards will appear here.';
 
   @override
   String get exploreNoMatchingCities => 'No matching destinations';
 
   @override
-  String get exploreNoMatchingCitiesBody =>
-      'Try another search or clear the selected filters.';
+  String get exploreNoMatchingCitiesBody => 'Try another search or clear the selected filters.';
 
   @override
   String get exploreCitiesErrorTitle => 'We couldn\'t load destinations';
@@ -1936,8 +1692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerPrice => 'Price';
 
   @override
-  String get offerPriceNote =>
-      'This is the provider\'s own total. We add nothing to it.';
+  String get offerPriceNote => 'This is the provider\'s own total. We add nothing to it.';
 
   @override
   String get offerProvider => 'Provider';
@@ -2231,12 +1986,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get locationPromptTitle =>
-      'Use your location for the right departure airport';
+  String get locationPromptTitle => 'Use your location for the right departure airport';
 
   @override
-  String get locationPromptBody =>
-      'We read your country once to suggest a departure airport. Your precise location is not saved in the app.';
+  String get locationPromptBody => 'We read your country once to suggest a departure airport. Your precise location is not saved in the app.';
 
   @override
   String get locationPromptAllow => 'Allow location';
@@ -2248,8 +2001,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPromptBlockedTitle => 'Location is blocked';
 
   @override
-  String get locationPromptBlockedBody =>
-      'Allow location for TokiGo in the system settings to find your city and show stays near you.';
+  String get locationPromptBlockedBody => 'Allow location for TokiGo in the system settings to find your city and show stays near you.';
 
   @override
   String get locationPromptOpenSettings => 'Open settings';
@@ -2258,8 +2010,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPromptServiceOffTitle => 'Location services are off';
 
   @override
-  String get locationPromptServiceOffBody =>
-      'Turn on location services to find your city and show stays near you.';
+  String get locationPromptServiceOffBody => 'Turn on location services to find your city and show stays near you.';
 
   @override
   String get locationPromptLocationSettings => 'Location settings';
@@ -2268,8 +2019,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationChooseCountry => 'Choose country manually';
 
   @override
-  String get locationCountrySaveFailed =>
-      'Couldn\'t save your country. Please try again.';
+  String get locationCountrySaveFailed => 'Couldn\'t save your country. Please try again.';
 
   @override
   String get settingsCountry => 'Country';
@@ -2402,15 +2152,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNearbyLocationTitle => 'Enable location to see nearby stays';
 
   @override
-  String get homeNearbyLocationBody =>
-      'We use your area to search hotels really around you. Your exact location is never stored.';
+  String get homeNearbyLocationBody => 'We use your area to search hotels really around you. Your exact location is never stored.';
 
   @override
   String get homeNearbyEmptyTitle => 'No nearby stays right now';
 
   @override
-  String get homeNearbyEmptyBody =>
-      'Try again later or choose a different area.';
+  String get homeNearbyEmptyBody => 'Try again later or choose a different area.';
 
   @override
   String get homeNearbyErrorTitle => 'Could not load';
@@ -2419,8 +2167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNearbyErrorBody => 'Please check your connection.';
 
   @override
-  String get homeNearbyPromotionalNote =>
-      'Promotional one-night price for the next 7 nights. The live price is shown after you pick dates.';
+  String get homeNearbyPromotionalNote => 'Promotional one-night price for the next 7 nights. The live price is shown after you pick dates.';
 
   @override
   String homeNearbyRadius(String radius) {
@@ -2459,12 +2206,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyHotelLiveResults => 'Live prices for your dates';
 
   @override
-  String get nearbyHotelNoLiveOffer =>
-      'No live offer for this hotel on the selected dates.';
+  String get nearbyHotelNoLiveOffer => 'No live offer for this hotel on the selected dates.';
 
   @override
-  String get nearbyHotelPromotionalCaption =>
-      'Promotional discovery price (not a live booking offer)';
+  String get nearbyHotelPromotionalCaption => 'Promotional discovery price (not a live booking offer)';
 
   @override
   String get settingsCitySelection => 'City Selection';
@@ -2491,8 +2236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cityPickerUnavailableTitle => 'Cities are unavailable';
 
   @override
-  String get cityPickerUnavailableBody =>
-      'Check your connection and try again.';
+  String get cityPickerUnavailableBody => 'Check your connection and try again.';
 
   @override
   String get cityPickerRetry => 'Try again';
@@ -2507,12 +2251,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cityPickerCurrent => 'Current selection';
 
   @override
-  String get locationCardTitle =>
-      'Enable location to discover hotels and stays near you';
+  String get locationCardTitle => 'Enable location to discover hotels and stays near you';
 
   @override
-  String get locationCardBody =>
-      'We use your area to show stays around you. Your exact location is never stored.';
+  String get locationCardBody => 'We use your area to show stays around you. Your exact location is never stored.';
 
   @override
   String get locationCardEnable => 'Enable location';
@@ -2524,6 +2266,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationCardOpenSettings => 'Open settings';
 
   @override
-  String get locationCardServicesOff =>
-      'Turn on location services in your device settings.';
+  String get locationCardServicesOff => 'Turn on location services in your device settings.';
 }

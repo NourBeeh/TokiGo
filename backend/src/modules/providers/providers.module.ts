@@ -80,8 +80,8 @@ export class ProvidersModule implements OnModuleInit {
       return;
     } catch (error) {
       // DB unavailable: keep the search endpoints working exactly as before
-      // (ADM-B1 requirement — zero behaviour change when the DB is down). The
-      // legacy ordering: Nuitee is now DEFAULT for both hotels AND flights
+      // (search remains available when the DB is down). The legacy ordering:
+      // Nuitee is now DEFAULT for both hotels AND flights
       // (owner decision 2026-10-22), Duffel is DISABLED temporarily.
       this.sync.applyLegacyOrdering({
         flight: [this.nuiteeFlightService],

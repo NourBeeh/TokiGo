@@ -259,14 +259,6 @@ class _ProfileContent extends ConsumerWidget {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: <Widget>[
-              if (user.isAdmin) ...<Widget>[
-                _MenuRow(
-                  icon: Icons.admin_panel_settings_outlined,
-                  label: l10n.adminPanel,
-                  onTap: () => context.push('/admin'),
-                ),
-                const _MenuDivider(),
-              ],
               // Doc 22 §2.2 — sign out is the only `danger` element here, it
               // carries no chevron, and it is centred.
               _DangerRow(
@@ -327,21 +319,6 @@ class _CenteredState extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _MenuDivider extends StatelessWidget {
-  const _MenuDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Divider(
-      height: 1,
-      thickness: 1,
-      indent: AppSpacing.lg,
-      endIndent: AppSpacing.lg,
-      color: context.tokigoColors.divider,
     );
   }
 }

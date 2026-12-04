@@ -1,9 +1,8 @@
 import { ProviderRegistryImpl } from '../src/common/providers/provider.registry.impl';
 import { ProviderInstances } from '../src/modules/providers/provider.instances';
 import { RegistrySyncService } from '../src/modules/providers/registry.sync.service';
-import { AdminService } from '../src/modules/admin/admin.service';
 
-/* Reuse of the same minimal TypeORM double style as admin.home.spec.ts. */
+/* Minimal TypeORM repository double for provider registry tests. */
 function fakeRepo(initial: any[] = []) {
   const rows: any[] = [...initial];
   const matches = (row: any, where: any) =>
@@ -118,7 +117,7 @@ describe('RegistrySyncService — DB-driven registry', () => {
     expect(registry.getCarProviders()).toEqual([]);
   });
 
-  it('re-syncing reflects admin toggles at runtime', async () => {
+  it('re-syncing reflects persisted provider status changes', async () => {
     const repo = fakeRepo([
       makeProviderRow('nuitee', 'hotel', 1),
       makeProviderRow('duffel-hotel', 'hotel', 2),
@@ -135,7 +134,7 @@ describe('RegistrySyncService — DB-driven registry', () => {
       'duffel-hotel',
     ]);
 
-    // Admin disables Nuitee -> registry rebuilds without it.
+    // A disabled provider is omitted from the rebuilt registry.
     repo.rows.find((r) => r.providerKey === 'nuitee').isActive = false;
     await sync.syncFromDatabase();
     expect(registry.getHotelProviders().map((p) => p.providerId)).toEqual([
@@ -150,78 +149,5 @@ describe('RegistrySyncService — DB-driven registry', () => {
     expect(registry.getFlightProviders().map((p) => p.providerId)).toEqual([
       'mock-flight',
     ]);
-  });
-});
-
-describe('AdminService — provider management', () => {
-  function makeAdmin(providersRepo: any) {
-    const registry = new ProviderRegistryImpl();
-    const instances = new ProviderInstances();
-    const sync = new RegistrySyncService(providersRepo, registry, instances);
-    const service = new AdminService(
-      fakeRepo(),
-      fakeRepo(),
-      fakeRepo(),
-      providersRepo,
-      instances,
-      sync,
-      registry,
-    );
-    return { service, registry, instances };
-  }
-
-  it('disabling a provider removes it from the registry immediately', async () => {
-    const repo = fakeRepo([makeProviderRow('nuitee', 'hotel', 1)]);
-    const { service, registry, instances } = makeAdmin(repo);
-    instances.register('nuitee', makeStub('nuitee'));
-    await service.refreshRegistry();
-    expect(registry.getHotelProviders()).toHaveLength(1);
-
-    await service.setProviderStatus('nuitee', false);
-    expect(registry.getHotelProviders()).toHaveLength(0);
-    expect(repo.rows[0].isActive).toBe(false);
-  });
-
-  it('re-prioritising providers reorders the registry', async () => {
-    const repo = fakeRepo([
-      makeProviderRow('nuitee', 'hotel', 1),
-      makeProviderRow('duffel-hotel', 'hotel', 2),
-    ]);
-    const { service, registry, instances } = makeAdmin(repo);
-    instances.register('nuitee', makeStub('nuitee'));
-    instances.register('duffel-hotel', makeStub('duffel-hotel'));
-    await service.refreshRegistry();
-    expect(registry.getHotelProviders()[0].providerId).toBe('nuitee');
-
-    await service.setProviderPriority('duffel-hotel', 0);
-    expect(registry.getHotelProviders()[0].providerId).toBe('duffel-hotel');
-  });
-
-  it('health check persists status and latency for a healthy provider', async () => {
-    const repo = fakeRepo([makeProviderRow('nuitee', 'hotel', 1)]);
-    const { service, instances } = makeAdmin(repo);
-    instances.register('nuitee', makeStub('nuitee'));
-
-    const row = await service.runHealthCheck('nuitee');
-    expect(row.healthStatus).toBe('healthy');
-    expect(typeof row.latencyMs).toBe('number');
-    expect(row.lastCheckedAt).toBeInstanceOf(Date);
-  });
-
-  it('health check flags a failing provider as unhealthy', async () => {
-    const repo = fakeRepo([makeProviderRow('mock-car', 'car', 1)]);
-    const { service, instances } = makeAdmin(repo);
-    instances.register('mock-car', makeStub('mock-car', false));
-
-    const row = await service.runHealthCheck('mock-car');
-    expect(row.healthStatus).toBe('unhealthy');
-  });
-
-  it('merges provider config patches', async () => {
-    const repo = fakeRepo([makeProviderRow('nuitee', 'hotel', 1)]);
-    const { service } = makeAdmin(repo);
-    await service.setProviderConfig('nuitee', { timeoutMs: 5000 });
-    await service.setProviderConfig('nuitee', { retries: 2 });
-    expect(repo.rows[0].config).toEqual({ timeoutMs: 5000, retries: 2 });
   });
 });

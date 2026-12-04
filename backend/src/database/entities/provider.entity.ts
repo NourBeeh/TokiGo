@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 /**
- * Provider registry row (ADM-B1).
+ * Provider registry configuration row.
  *
  * P4-1 flight mutual exclusion is enforced by a partial unique index on
  * `providers(vertical)` (active + flight + `duffel-flight`/`nuitee-flight`).

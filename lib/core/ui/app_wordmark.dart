@@ -19,9 +19,8 @@ typedef WordmarkPartBuilder =
 ///
 ///  * **Direction** is pinned to LTR. In an Arabic (RTL) layout a plain [Row]
 ///    mirrors the halves into "GoToki" — a different word, not a translation.
-///  * **Family and weight** are always Manrope ExtraBold. An Arabic session
-///    renders copy in Cairo, but the logotype is not copy: the mark keeps its
-///    Latin letterforms.
+///  * **Family and weight** are always Manrope ExtraBold. The logotype is a
+///    fixed Latin brand mark; all ordinary text uses platform font fallback.
 ///  * **Tracking and the gap between the halves** are em-based, so the mark is
 ///    the same shape at the 25px header and the 36px hero instead of drifting.
 ///  * **Colours** are monochrome: the theme's text colour for both halves.
@@ -60,8 +59,8 @@ class AppWordmark extends StatelessWidget {
   /// Optional surface-specific gap. The Home header joins the two brand halves.
   final double? gapEmOverride;
 
-  /// The logotype's family, whatever the active locale is.
-  static const String fontFamily = AppTypography.fontFamily;
+  /// The bundled family used only by the Latin wordmark.
+  static const String fontFamily = 'Manrope';
 
   /// The heaviest weight the bundled font ships — the mark's weight.
   static const FontWeight markWeight = AppTypography.weightExtraBold;
@@ -104,8 +103,6 @@ class AppWordmark extends StatelessWidget {
       base.copyWith(
         color: color,
         fontFamily: fontFamily,
-        // A single-entry fallback: Manrope must supply every glyph of the mark,
-        // never Cairo or a platform font.
         fontFamilyFallback: const <String>[fontFamily],
         fontWeight: markWeight,
         letterSpacing: size * trackingEm,

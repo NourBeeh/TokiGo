@@ -96,7 +96,6 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       textTheme: tokens.typography.buildTextTheme(),
       scaffoldBackgroundColor: palette.background,
-      fontFamily: AppTypography.fontFamily,
     );
 
     return base.copyWith(
@@ -293,7 +292,6 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       textTheme: typography.buildTextTheme(),
       scaffoldBackgroundColor: palette.background,
-      fontFamily: AppTypography.fontFamily,
     );
 
     return base.copyWith(

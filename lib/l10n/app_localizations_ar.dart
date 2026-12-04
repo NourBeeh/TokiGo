@@ -90,24 +90,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get askAssistantTitle => 'اسأل مساعدك';
 
   @override
-  String get askAssistantSubtitle =>
-      'محتاج مساعدة في الاختيار؟ قارن الخيارات بالذكاء الاصطناعي';
+  String get askAssistantSubtitle => 'محتاج مساعدة في الاختيار؟ قارن الخيارات بالذكاء الاصطناعي';
 
   @override
-  String askAssistantFlightPrompt(
-    String origin,
-    String destination,
-    String date,
-  ) {
+  String askAssistantFlightPrompt(String origin, String destination, String date) {
     return 'ساعدني في الاختيار بين نتائج الرحلات هذه من $origin إلى $destination في $date';
   }
 
   @override
-  String askAssistantHotelPrompt(
-    String destination,
-    String checkIn,
-    String checkOut,
-  ) {
+  String askAssistantHotelPrompt(String destination, String checkIn, String checkOut) {
     return 'ساعدني في الاختيار بين نتائج الفنادق هذه في $destination من $checkIn إلى $checkOut';
   }
 
@@ -263,8 +254,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchPromptTitle => 'رايح فين بعد؟';
 
   @override
-  String get searchPromptSubtitle =>
-      'خطط لرحلة مدينة، هروب للشاطئ أو ويك إند سريع.';
+  String get searchPromptSubtitle => 'خطط لرحلة مدينة، هروب للشاطئ أو ويك إند سريع.';
 
   @override
   String get searchAllServices => 'كل الخدمات';
@@ -323,8 +313,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueWithGoogle => 'المتابعة باستخدام Google';
 
   @override
-  String get googleSignInNotConfigured =>
-      'تسجيل الدخول باستخدام Google غير مُعدّ.';
+  String get googleSignInNotConfigured => 'تسجيل الدخول باستخدام Google غير مُعدّ.';
 
   @override
   String get signInSheetTitle => 'سجّل دخولك عشان تحفظ';
@@ -416,8 +405,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripNotFoundTitle => 'الرحلة غير موجودة';
 
   @override
-  String get tripNotFoundBody =>
-      'هذه الرحلة غير موجودة في رحلاتي. تظهر الرحلات هنا بعد تأكيد الحجز داخل التطبيق.';
+  String get tripNotFoundBody => 'هذه الرحلة غير موجودة في رحلاتي. تظهر الرحلات هنا بعد تأكيد الحجز داخل التطبيق.';
 
   @override
   String get tripStatusPending => 'قيد الانتظار';
@@ -509,181 +497,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueAction => 'متابعة';
 
   @override
-  String get adminPanel => 'لوحة الأدمن';
-
-  @override
-  String get adminContent => 'محتوى الصفحة الرئيسية';
-
-  @override
-  String get adminProviders => 'مزوّدو الخدمات (API)';
-
-  @override
-  String get adminAddSection => 'إضافة قسم';
-
-  @override
-  String get adminAddCard => 'إضافة كارت';
-
-  @override
-  String get adminEditCard => 'تعديل الكارت';
-
-  @override
-  String get adminType => 'نوع الكارت';
-
-  @override
-  String get adminTitle => 'العنوان';
-
-  @override
-  String get adminSubtitle => 'العنوان الفرعي';
-
-  @override
-  String get adminImageUrl => 'رابط الصورة';
-
-  @override
-  String get adminPrice => 'السعر';
-
-  @override
-  String get adminCurrency => 'العملة';
-
-  @override
-  String get adminRating => 'التقييم';
-
-  @override
-  String get adminBadge => 'الشارة';
-
-  @override
-  String get adminActionLabel => 'نص الزر';
-
-  @override
-  String get adminStatus => 'الحالة';
-
-  @override
-  String get adminDraft => 'مسودة';
-
-  @override
-  String get adminPublished => 'منشور';
-
-  @override
-  String get adminVisible => 'ظاهر';
-
-  @override
-  String get adminDelete => 'حذف';
-
-  @override
-  String get adminMoveUp => 'تحريك لأعلى';
-
-  @override
-  String get adminMoveDown => 'تحريك لأسفل';
-
-  @override
-  String get adminSave => 'حفظ';
-
-  @override
-  String get adminCancel => 'إلغاء';
-
-  @override
-  String get adminPreview => 'معاينة حية';
-
-  @override
-  String get adminHealthCheck => 'فحص الحالة';
-
-  @override
-  String get adminLatency => 'زمن الاستجابة';
-
-  @override
-  String get adminActive => 'نشط';
-
-  @override
-  String get adminPriority => 'الأولوية';
-
-  @override
-  String get adminRefreshRegistry => 'تطبيق التغييرات';
-
-  @override
-  String get adminEmpty => 'لا يوجد محتوى بعد. أضف أول قسم.';
-
-  @override
-  String get adminError => 'حدث خطأ ما. حاول مرة أخرى.';
-
-  @override
-  String get adminRetry => 'إعادة المحاولة';
-
-  @override
-  String get adminLoading => 'جارٍ التحميل…';
-
-  @override
-  String get adminSaved => 'تم الحفظ';
-
-  @override
-  String get adminFlight => 'طيران';
-
-  @override
-  String get adminHotel => 'فنادق';
-
-  @override
-  String get adminCar => 'عربيات';
-
-  @override
-  String get adminPackage => 'برامج';
-
-  @override
-  String get adminDestination => 'وجهات';
-
-  @override
-  String get adminDeal => 'عروض';
-
-  @override
-  String get adminTabletOnlyTitle => 'افتح لوحة الأدمن على شاشة أكبر';
-
-  @override
-  String get adminTabletOnlyBody =>
-      'جداول الأدمن تحتاج عرض 480 نقطة على الأقل. افتح توكيغو على جهاز لوحي أو في متصفح سطح المكتب لإدارة المحتوى والمزوّدين.';
-
-  @override
-  String get adminTableSection => 'القسم';
-
-  @override
-  String get adminTableCards => 'الكروت';
-
-  @override
-  String get adminTableStatus => 'الحالة';
-
-  @override
-  String get adminTableProvider => 'المزوّد';
-
-  @override
-  String get adminTablePriority => 'الأولوية';
-
-  @override
-  String get adminTableLatency => 'زمن الاستجابة';
-
-  @override
-  String get adminHealthy => 'سليم';
-
-  @override
-  String get adminUnhealthy => 'غير سليم';
-
-  @override
-  String get adminUnknown => 'غير معروف';
-
-  @override
-  String get adminFallback => 'احتياطي';
-
-  @override
-  String get adminLayout => 'التخطيط';
-
-  @override
-  String get adminPriorityUp => 'رفع الأولوية';
-
-  @override
-  String get adminPriorityDown => 'خفض الأولوية';
-
-  @override
-  String get adminToggleCards => 'عرض كروت القسم';
-
-  @override
-  String get adminNoProviders => 'لا يوجد مزوّد مُهيّأ لهذا القسم بعد.';
-
-  @override
   String get settingsAccount => 'الحساب';
 
   @override
@@ -720,12 +533,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiMemorySubtitle => 'الذاكرة';
 
   @override
-  String get aiMemorySignInPrompt =>
-      'سجّل الدخول لتشاهد وتتحكم في اللي المساعد الذكي يتذكره عنك.';
+  String get aiMemorySignInPrompt => 'سجّل الدخول لتشاهد وتتحكم في اللي المساعد الذكي يتذكره عنك.';
 
   @override
-  String get aiMemoryEmpty =>
-      'مفيش حاجة بعد. الحقائق اللي هتشاركها مع المساعد الذكي هتظهر هنا.';
+  String get aiMemoryEmpty => 'مفيش حاجة بعد. الحقائق اللي هتشاركها مع المساعد الذكي هتظهر هنا.';
 
   @override
   String get aiMemoryEdit => 'تعديل';
@@ -740,8 +551,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiMemoryClearAll => 'حذف الكل';
 
   @override
-  String get aiMemoryClearAllConfirm =>
-      'تحذف كل الحقائق المعروضة هنا؟ ملفك الشخصي وسجل سفرك مش هيتأثروا.';
+  String get aiMemoryClearAllConfirm => 'تحذف كل الحقائق المعروضة هنا؟ ملفك الشخصي وسجل سفرك مش هيتأثروا.';
 
   @override
   String get aiMemoryClearedAll => 'تم حذف كل الحقائق.';
@@ -792,22 +602,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingHeroTitle => 'مغامرتك القادمة في انتظارك';
 
   @override
-  String get onboardingHeroBody =>
-      'احجز الطيران والفنادق والمزيد — كل ذلك في مكان واحد.';
+  String get onboardingHeroBody => 'احجز الطيران والفنادق والمزيد — كل ذلك في مكان واحد.';
 
   @override
   String get onboardingAiTitle => 'رفيق سفرك بالذكاء الاصطناعي';
 
   @override
-  String get onboardingAiBody =>
-      'اسأل عن أي شيء: خطّط لعطلة نهاية أسبوع، اعثر على بدائل أرخص، وقارن العروض.';
+  String get onboardingAiBody => 'اسأل عن أي شيء: خطّط لعطلة نهاية أسبوع، اعثر على بدائل أرخص، وقارن العروض.';
 
   @override
   String get onboardingBagTitle => 'كل رحلاتك في مكان واحد';
 
   @override
-  String get onboardingBagBody =>
-      'كل حجز يُحفظ في مكان واحد — مع فحوصات الجاهزية ومتابعة الأسعار.';
+  String get onboardingBagBody => 'كل حجز يُحفظ في مكان واحد — مع فحوصات الجاهزية ومتابعة الأسعار.';
 
   @override
   String get onboardingGetStarted => 'ابدأ الآن';
@@ -831,15 +638,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get packagesUnavailableTitle => 'الإجازات قادمة قريبًا';
 
   @override
-  String get packagesUnavailableBody =>
-      'نعمل على إضافة مزوّدي الباكدجات. الرحلات والفنادق متاحة الآن.';
+  String get packagesUnavailableBody => 'نعمل على إضافة مزوّدي الباكدجات. الرحلات والفنادق متاحة الآن.';
 
   @override
   String get carsUnavailableTitle => 'تأجير السيارات قادم قريبًا';
 
   @override
-  String get carsUnavailableBody =>
-      'نعمل على إضافة مزوّدي تأجير السيارات. الرحلات والإقامات متاحة الآن.';
+  String get carsUnavailableBody => 'نعمل على إضافة مزوّدي تأجير السيارات. الرحلات والإقامات متاحة الآن.';
 
   @override
   String get findFlights => 'ابحث عن رحلات';
@@ -914,8 +719,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookingChooseAnotherOffer => 'اختر عرضًا آخر';
 
   @override
-  String get bookingPriceChangeDeclined =>
-      'لقد رفضت السعر المحدث. اختر عرضًا آخر للمتابعة.';
+  String get bookingPriceChangeDeclined => 'لقد رفضت السعر المحدث. اختر عرضًا آخر للمتابعة.';
 
   @override
   String get bookingPreviousPrice => 'السعر السابق';
@@ -969,15 +773,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookingViewTrip => 'اعرض رحلتي';
 
   @override
-  String get bookingOfferUnavailable =>
-      'هذا العرض لم يعد متاحًا. اختر عرضًا آخر.';
+  String get bookingOfferUnavailable => 'هذا العرض لم يعد متاحًا. اختر عرضًا آخر.';
 
   @override
   String get bookingOfferExpired => 'انتهت صلاحية هذا العرض. ابحث مرة أخرى.';
 
   @override
-  String get bookingRevalidationFailed =>
-      'تعذّر إعادة التحقق من هذا العرض. حاول مرة أخرى.';
+  String get bookingRevalidationFailed => 'تعذّر إعادة التحقق من هذا العرض. حاول مرة أخرى.';
 
   @override
   String get carPickupLocation => 'موقع الاستلام';
@@ -986,8 +788,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mapViewComingSoon => 'عرض الخريطة قريبًا';
 
   @override
-  String get mapIntegrationUnavailable =>
-      'تكامل الخريطة غير متاح بعد. ارجع إلى وضع القائمة لعرض النتائج.';
+  String get mapIntegrationUnavailable => 'تكامل الخريطة غير متاح بعد. ارجع إلى وضع القائمة لعرض النتائج.';
 
   @override
   String get carDropoffLocation => 'موقع التسليم';
@@ -1065,8 +866,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookingAccompanyingAdultLabel => 'يسافر مع';
 
   @override
-  String get bookingAccompanyingAdultRequired =>
-      'اختر البالغ الذي يسافر معه هذا الرضيع';
+  String get bookingAccompanyingAdultRequired => 'اختر البالغ الذي يسافر معه هذا الرضيع';
 
   @override
   String get bookingPhoneCountryCodeLabel => 'رمز الدولة';
@@ -1096,8 +896,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookingDocumentExpiryLabel => 'تاريخ الانتهاء (YYYY-MM-DD)';
 
   @override
-  String get carIdleBody =>
-      'قارن عروض تأجير السيارات في نقاط الاستلام حول العالم';
+  String get carIdleBody => 'قارن عروض تأجير السيارات في نقاط الاستلام حول العالم';
 
   @override
   String get carNoMatchesBody => 'جرّب توسيع نطاق السعر أو مسح عوامل التصفية';
@@ -1106,15 +905,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carNoCarsBody => 'جرّب مكانًا أو تواريخ أخرى';
 
   @override
-  String get offlineShowingCached =>
-      'أنت غير متصل بالإنترنت — نعرض آخر بيانات تم حفظها';
+  String get offlineShowingCached => 'أنت غير متصل بالإنترنت — نعرض آخر بيانات تم حفظها';
 
   @override
   String get homePriceUnverified => 'السعر غير مؤكد';
 
   @override
-  String get homePriceUpdateFailed =>
-      'تعذّر تحديث السعر. تحقّق من اتصال الإنترنت وحاول مرة أخرى.';
+  String get homePriceUpdateFailed => 'تعذّر تحديث السعر. تحقّق من اتصال الإنترنت وحاول مرة أخرى.';
 
   @override
   String get homeCompleteYourTrip => 'أكمل رحلتك';
@@ -1169,8 +966,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripCancelTitle => 'هل تريد إلغاء هذا الحجز؟';
 
   @override
-  String get tripCancelBody =>
-      'المزوّد هو من يقرر ما إذا كان يمكن إلغاء هذا الحجز. وإن لم يكن، ف سيخبرك بالسبب.';
+  String get tripCancelBody => 'المزوّد هو من يقرر ما إذا كان يمكن إلغاء هذا الحجز. وإن لم يكن، ف سيخبرك بالسبب.';
 
   @override
   String get tripCancelConfirm => 'إلغاء الحجز';
@@ -1185,25 +981,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileGuestSavedPlaces => 'الأماكن المحفوظة';
 
   @override
-  String get profileGuestSavedPlacesBody =>
-      'الإقامات التي حفظتها بعلامة القلب موجودة على هذا الجهاز — بدون حساب.';
+  String get profileGuestSavedPlacesBody => 'الإقامات التي حفظتها بعلامة القلب موجودة على هذا الجهاز — بدون حساب.';
 
   @override
   String get retry => 'إعادة المحاولة';
 
   @override
+  String get cancel => 'إلغاء';
+
+  @override
   String get addOnsProviderTitle => 'الإضافات بسعر المزوّد';
 
   @override
-  String get addOnsProviderBody =>
-      'الشنط الإضافية والمقاعد والوجبات بيبيعها المزوّد لسعرك المحدد. هتظهر هنا بسعر المزوّد نفسه أول ما يتوصل، وإحنا مبنقدّرش سعر من عندنا.';
+  String get addOnsProviderBody => 'الشنط الإضافية والمقاعد والوجبات بيبيعها المزوّد لسعرك المحدد. هتظهر هنا بسعر المزوّد نفسه أول ما يتوصل، وإحنا مبنقدّرش سعر من عندنا.';
 
   @override
   String get notificationsEmptyTitle => 'مفيش إشعارات لحد الآن';
 
   @override
-  String get notificationsEmptyBody =>
-      'هتظهر هنا تحديثات الحجز الحقيقية لما يتأكد أو يفشل أو يتلغى أو يحتاج متابعة.';
+  String get notificationsEmptyBody => 'هتظهر هنا تحديثات الحجز الحقيقية لما يتأكد أو يفشل أو يتلغى أو يحتاج متابعة.';
 
   @override
   String get notificationToday => 'اليوم';
@@ -1215,8 +1011,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationUnread => 'غير مقروء';
 
   @override
-  String get notificationsLoadFailed =>
-      'تعذر تحميل الإشعارات. تحقق من اتصالك وحاول مرة أخرى.';
+  String get notificationsLoadFailed => 'تعذر تحميل الإشعارات. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
   String get notificationRetry => 'حاول مرة أخرى';
@@ -1225,43 +1020,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationBookingConfirmedTitle => 'تم تأكيد الحجز';
 
   @override
-  String get notificationBookingConfirmedBody =>
-      'حجزك اتأكد. افتح رحلاتي لمزيد من التفاصيل.';
+  String get notificationBookingConfirmedBody => 'حجزك اتأكد. افتح رحلاتي لمزيد من التفاصيل.';
 
   @override
   String get notificationBookingFailedTitle => 'لم يكتمل الحجز';
 
   @override
-  String get notificationBookingFailedBody =>
-      'تعذر تأكيد حجزك. راجع تفاصيل رحلتك أو حاول مرة أخرى.';
+  String get notificationBookingFailedBody => 'تعذر تأكيد حجزك. راجع تفاصيل رحلتك أو حاول مرة أخرى.';
 
   @override
   String get notificationBookingCancelledTitle => 'تم إلغاء الحجز';
 
   @override
-  String get notificationBookingCancelledBody =>
-      'تم إلغاء هذا الحجز. افتح رحلاتي لمزيد من التفاصيل.';
+  String get notificationBookingCancelledBody => 'تم إلغاء هذا الحجز. افتح رحلاتي لمزيد من التفاصيل.';
 
   @override
   String get notificationBookingExpiredTitle => 'انتهت صلاحية الحجز';
 
   @override
-  String get notificationBookingExpiredBody =>
-      'انتهت صلاحية هذا الحجز. ابحث مرة أخرى عن عرض متاح.';
+  String get notificationBookingExpiredBody => 'انتهت صلاحية هذا الحجز. ابحث مرة أخرى عن عرض متاح.';
 
   @override
   String get notificationBookingPendingTitle => 'الحجز يحتاج متابعة';
 
   @override
-  String get notificationBookingPendingBody =>
-      'نتحقق من حالة حجزك. سيظهر آخر تحديث هنا.';
+  String get notificationBookingPendingBody => 'نتحقق من حالة حجزك. سيظهر آخر تحديث هنا.';
 
   @override
   String get notificationsPermissionTitle => 'سماح إشعارات';
 
   @override
-  String get notificationsPermissionBody =>
-      'هسلم تحديثات الحجز وتنبيهات الأسعار وتذكيرات التسجيل. تقدر تدير هذا في الإعدادات في أي وقت.';
+  String get notificationsPermissionBody => 'هسلم تحديثات الحجز وتنبيهات الأسعار وتذكيرات التسجيل. تقدر تدير هذا في الإعدادات في أي وقت.';
 
   @override
   String get notificationsPermissionAllow => 'سماح الإشعارات';
@@ -1273,8 +1062,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unifiedPermissionTitle => 'الموقع والإشعارات';
 
   @override
-  String get unifiedPermissionBody =>
-      'فعّل الموقع لاقتراح الإقامات القريبة، وافعل الإشعارات لتلقي تحديثات الحجوزات وتنبيهات الأسعار.';
+  String get unifiedPermissionBody => 'فعّل الموقع لاقتراح الإقامات القريبة، وافعل الإشعارات لتلقي تحديثات الحجوزات وتنبيهات الأسعار.';
 
   @override
   String get unifiedPermissionAllow => 'متابعة';
@@ -1283,8 +1071,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wishlistEmptyTitle => 'مفيش حاجة محفوظة لحد الآن';
 
   @override
-  String get wishlistEmptyBody =>
-      'دوس على القلب في أي فندق أو رحلة أو باقة عشان تحفظها هنا. الأسعار المعروضة هي أسعار المزوّد.';
+  String get wishlistEmptyBody => 'دوس على القلب في أي فندق أو رحلة أو باقة عشان تحفظها هنا. الأسعار المعروضة هي أسعار المزوّد.';
 
   @override
   String wishlistSavedCount(int count) {
@@ -1322,8 +1109,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripBuilderSelected => 'اختيارات رحلتك';
 
   @override
-  String get tripBuilderEmpty =>
-      'اختار فندقًا أو رحلة طيران أو سيارة لإضافتها هنا.';
+  String get tripBuilderEmpty => 'اختار فندقًا أو رحلة طيران أو سيارة لإضافتها هنا.';
 
   @override
   String get tripBuilderSubtitle => 'خطط رحلتك';
@@ -1335,8 +1121,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tripBuilderTotal => 'الإجمالي الحالي';
 
   @override
-  String get tripBuilderTotalNote =>
-      'الإجمالي يجمع أسعار الاختيارات الحالية. قد تختلف العملة بين المزودين، والحجز والدفع يتمان لكل اختيار عبر المزود.';
+  String get tripBuilderTotalNote => 'الإجمالي يجمع أسعار الاختيارات الحالية. قد تختلف العملة بين المزودين، والحجز والدفع يتمان لكل اختيار عبر المزود.';
 
   @override
   String get tripBuilderAddToTrip => 'أضف إلى الرحلة';
@@ -1345,55 +1130,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeEmptyTitle => 'لا توجد توصيات الآن';
 
   @override
-  String get homeEmptyBody =>
-      'لا توجد فنادق متاحة للنصيحة بها حاليًا. ابحث عن وجهة، أو حاول مرة أخرى بعد قليل.';
+  String get homeEmptyBody => 'لا توجد فنادق متاحة للنصيحة بها حاليًا. ابحث عن وجهة، أو حاول مرة أخرى بعد قليل.';
 
   @override
   String get homeErrorTitle => 'تعذّر الوصول إلى خدمة السفر';
 
   @override
-  String get homeErrorBody =>
-      'قد تكون مشكلة في الاتصال أو عند مزوّد الخدمة. لا شيء ضائع — حاول مرة أخرى.';
+  String get homeErrorBody => 'قد تكون مشكلة في الاتصال أو عند مزوّد الخدمة. لا شيء ضائع — حاول مرة أخرى.';
 
   @override
   String get checkoutNoBookingTitle => 'الحجز ده لسه مش جاهز للدفع';
 
   @override
-  String get checkoutNoBookingBody =>
-      'مفيش حجز مُجهَّز للرحلة دي، فمفيش حاجة تتحصّل. ارجع لمراجعة الحجز وجهّزه من جديد.';
+  String get checkoutNoBookingBody => 'مفيش حجز مُجهَّز للرحلة دي، فمفيش حاجة تتحصّل. ارجع لمراجعة الحجز وجهّزه من جديد.';
 
   @override
   String get hotelGuestInvalidTitle => 'بيانات الضيوف مش متطابقة مع الحجز';
 
   @override
-  String get hotelGuestInvalidBody =>
-      'بيانات الضيوف مش متطابقة مع حجز الفندق ده. ارجع وادخل بيانات ضيوف الإقامة دي.';
+  String get hotelGuestInvalidBody => 'بيانات الضيوف مش متطابقة مع حجز الفندق ده. ارجع وادخل بيانات ضيوف الإقامة دي.';
 
   @override
   String get checkoutProviderPrice => 'سعر الرحلة (من المزوّد)';
 
   @override
-  String get paymentFailedBody =>
-      'الدفع مكتملش، فمفيش حجز اتعمل ومفيش مبلغ اتحصّل.';
+  String get paymentFailedBody => 'الدفع مكتملش، فمفيش حجز اتعمل ومفيش مبلغ اتحصّل.';
 
   @override
-  String get paymentUnavailableBody =>
-      'الدفع مش متاح دلوقتي، فمفيش حجز اتعمل. جرّب تاني بعد شوية.';
+  String get paymentUnavailableBody => 'الدفع مش متاح دلوقتي، فمفيش حجز اتعمل. جرّب تاني بعد شوية.';
 
   @override
-  String get paymentPendingBody =>
-      'البنك لسه بيتحقق من الدفع. الحجز هيتأكد أول ما الدفع يكتمل.';
+  String get paymentPendingBody => 'البنك لسه بيتحقق من الدفع. الحجز هيتأكد أول ما الدفع يكتمل.';
 
   @override
-  String get bookingConfirmFailedBody =>
-      'الدفع مكتملش، فالحجز متأكّدش. مفيش حجز اتعمل.';
+  String get bookingConfirmFailedBody => 'الدفع مكتملش، فالحجز متأكّدش. مفيش حجز اتعمل.';
 
   @override
   String get bookingOutcomePendingTitle => 'الحجز قيد التحقق';
 
   @override
-  String get bookingOutcomePendingBody =>
-      'المزوّد لسه ما أكّدش الحجز ده. متحاولش تحجز تاني ولا تدفع تاني. إحنا بنراجع الحالة النهائية، وهتظهر في رحلاتي بس بعد ما تتأكد.';
+  String get bookingOutcomePendingBody => 'المزوّد لسه ما أكّدش الحجز ده. متحاولش تحجز تاني ولا تدفع تاني. إحنا بنراجع الحالة النهائية، وهتظهر في رحلاتي بس بعد ما تتأكد.';
 
   @override
   String get bookingConfirmLabel => 'تأكيد الحجز';
@@ -1407,8 +1183,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmationNoneTitle => 'مفيش حجز مؤكَّد لعرضه';
 
   @override
-  String get confirmationNoneBody =>
-      'الشاشة دي بتعرض الحجز اللي المزوّد أكّده فعلًا. مفيش حاجة متأكّدة للرحلة دي لحد الآن.';
+  String get confirmationNoneBody => 'الشاشة دي بتعرض الحجز اللي المزوّد أكّده فعلًا. مفيش حاجة متأكّدة للرحلة دي لحد الآن.';
 
   @override
   String get bookingConfirmedTitle => 'تم تأكيد الحجز';
@@ -1650,8 +1425,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hotelIdleTitle => 'دوّر على إقامتك';
 
   @override
-  String get hotelIdleBody =>
-      'أدخل وجهتك وتواريخ الإقامة لاستعراض الفنادق المتاحة ومقارنة أسعارها وتقييماتها.';
+  String get hotelIdleBody => 'أدخل وجهتك وتواريخ الإقامة لاستعراض الفنادق المتاحة ومقارنة أسعارها وتقييماتها.';
 
   @override
   String get hotelEmptyTitle => 'لا توجد إقامات';
@@ -1796,8 +1570,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exploreNoMatchingCities => 'لا توجد وجهات مطابقة';
 
   @override
-  String get exploreNoMatchingCitiesBody =>
-      'جرّب بحثًا آخر أو امسح الفلاتر المحددة.';
+  String get exploreNoMatchingCitiesBody => 'جرّب بحثًا آخر أو امسح الفلاتر المحددة.';
 
   @override
   String get exploreCitiesErrorTitle => 'تعذّر تحميل الوجهات';
@@ -1942,8 +1715,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offerPrice => 'السعر';
 
   @override
-  String get offerPriceNote =>
-      'هذا إجمالي المزوّد نفسه، ولا نضيف عليه أي مبلغ.';
+  String get offerPriceNote => 'هذا إجمالي المزوّد نفسه، ولا نضيف عليه أي مبلغ.';
 
   @override
   String get offerProvider => 'المزوّد';
@@ -2059,8 +1831,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get offerRefundableFeeOnRequest =>
-      'قابلة للاسترداد · الرسوم عند الطلب';
+  String get offerRefundableFeeOnRequest => 'قابلة للاسترداد · الرسوم عند الطلب';
 
   @override
   String get offerRestrictions => 'القيود';
@@ -2262,8 +2033,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locationPromptTitle => 'فعّل موقعك لاقتراح مطار الإقلاع الصح';
 
   @override
-  String get locationPromptBody =>
-      'بنقرأ بلدك مرة واحدة لاقتراح مطار إقلاع. موقعك الدقيق مش بيتخزّن في التطبيق.';
+  String get locationPromptBody => 'بنقرأ بلدك مرة واحدة لاقتراح مطار إقلاع. موقعك الدقيق مش بيتخزّن في التطبيق.';
 
   @override
   String get locationPromptAllow => 'تفعيل الموقع';
@@ -2275,8 +2045,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locationPromptBlockedTitle => 'صلاحية الموقع مقفولة';
 
   @override
-  String get locationPromptBlockedBody =>
-      'اسمح بالموقع لتوكي جو من إعدادات النظام عشان نحدد مدينتك ونعرض الإقامات القريبة منك.';
+  String get locationPromptBlockedBody => 'اسمح بالموقع لتوكي جو من إعدادات النظام عشان نحدد مدينتك ونعرض الإقامات القريبة منك.';
 
   @override
   String get locationPromptOpenSettings => 'فتح الإعدادات';
@@ -2285,8 +2054,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get locationPromptServiceOffTitle => 'خدمة الموقع مقفولة';
 
   @override
-  String get locationPromptServiceOffBody =>
-      'فعّل خدمة الموقع عشان نحدد مدينتك ونعرض الإقامات القريبة منك.';
+  String get locationPromptServiceOffBody => 'فعّل خدمة الموقع عشان نحدد مدينتك ونعرض الإقامات القريبة منك.';
 
   @override
   String get locationPromptLocationSettings => 'إعدادات الموقع';
@@ -2386,164 +2154,170 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String destinationCityName(String name) {
-    String _temp0 = intl.Intl.selectLogic(name, {
-      'abu_dhabi': 'أبو ظبي',
-      'alexandria': 'الإسكندرية',
-      'amsterdam': 'أمستردام',
-      'antalya': 'أنطاليا',
-      'aswan': 'أسوان',
-      'athens': 'أثينا',
-      'bali': 'بالي',
-      'bangkok': 'بانكوك',
-      'barcelona': 'برشلونة',
-      'beirut': 'بيروت',
-      'berlin': 'برلين',
-      'cairo': 'القاهرة',
-      'cancun': 'كانكون',
-      'cape_town': 'كيب تاون',
-      'casablanca': 'الدار البيضاء',
-      'dahab': 'دهب',
-      'doha': 'الدوحة',
-      'dubai': 'دبي',
-      'gudauri': 'جوداوري',
-      'hong_kong': 'هونغ كونغ',
-      'hurghada': 'الغردقة',
-      'innsbruck': 'إنسبروك',
-      'istanbul': 'إسطنبول',
-      'jeddah': 'جدة',
-      'kuala_lumpur': 'كوالالمبور',
-      'kuwait_city': 'الكويت',
-      'lisbon': 'لشبونة',
-      'london': 'لندن',
-      'luxor': 'الأقصر',
-      'madrid': 'مدريد',
-      'maldives': 'المالديف',
-      'marrakech': 'مراكش',
-      'marsa_alam': 'مرسى علم',
-      'miami': 'ميامي',
-      'milan': 'ميلان',
-      'munich': 'ميونخ',
-      'muscat': 'مسقط',
-      'new_york': 'نيويورك',
-      'nice': 'نيس',
-      'nuweiba': 'نويبع',
-      'oslo': 'أوسلو',
-      'paris': 'باريس',
-      'prague': 'براغ',
-      'rio_de_janeiro': 'ريو دي جانيرو',
-      'riyadh': 'الرياض',
-      'rome': 'روما',
-      'rovaniemi': 'رو�انييمي',
-      'santorini': 'سانتوريني',
-      'shahdag': 'شاهداغ',
-      'sharm_el_sheikh': 'شرم الشيخ',
-      'singapore': 'سنغافورة',
-      'sydney': 'سيدني',
-      'tokyo': 'طوكيو',
-      'venice': 'البندقية',
-      'vienna': 'فيينا',
-      'amman': 'عمّان',
-      'fez': 'فاس',
-      'tunis': 'تونس',
-      'goreme': 'غوريم',
-      'petra': 'البتراء',
-      'lyon': 'ليون',
-      'florence': 'فلورنسا',
-      'naples': 'نابولي',
-      'seville': 'إشبيلية',
-      'porto': 'بورتو',
-      'edinburgh': 'إدنبرة',
-      'zurich': 'زيورخ',
-      'reykjavik': 'ريكيافيك',
-      'stockholm': 'ستوكهولم',
-      'copenhagen': 'كوبنهاغن',
-      'helsinki': 'هلسنكي',
-      'budapest': 'بودابست',
-      'kyoto': 'كيوتو',
-      'osaka': 'أوساكا',
-      'seoul': 'سول',
-      'denpasar': 'دينباسار',
-      'jakarta': 'جاكرتا',
-      'shanghai': 'شنغهاي',
-      'beijing': 'بكين',
-      'agra': 'أغرا',
-      'new_delhi': 'نيودلهي',
-      'male': 'مالِه',
-      'colombo': 'كولومبو',
-      'kathmandu': 'كاتماندو',
-      'los_angeles': 'لوس أنجلوس',
-      'san_francisco': 'سان فرانسيسكو',
-      'las_vegas': 'لاس فيغاس',
-      'honolulu': 'هونولولو',
-      'mexico_city': 'مكسيكو سيتي',
-      'havana': 'هافانا',
-      'panama_city': 'مدينة بنما',
-      's_o_paulo': 'ساو باولو',
-      'buenos_aires': 'بوينس آيرس',
-      'lima': 'ليما',
-      'cusco': 'كوسكو',
-      'cartagena': 'قرطاجنة',
-      'santiago': 'سانتياغو',
-      'johannesburg': 'جوهانسبرغ',
-      'nairobi': 'نيروبي',
-      'zanzibar_city': 'مدينة زنجبار',
-      'port_louis': 'بورت لويس',
-      'melbourne': 'ملبورن',
-      'brisbane': 'برزبين',
-      'queenstown': 'كوينزتاون',
-      'auckland': 'أوكلاند',
-      'suva': 'سوفا',
-      'other': '$name',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      name,
+      {
+        'abu_dhabi': 'أبو ظبي',
+        'alexandria': 'الإسكندرية',
+        'amsterdam': 'أمستردام',
+        'antalya': 'أنطاليا',
+        'aswan': 'أسوان',
+        'athens': 'أثينا',
+        'bali': 'بالي',
+        'bangkok': 'بانكوك',
+        'barcelona': 'برشلونة',
+        'beirut': 'بيروت',
+        'berlin': 'برلين',
+        'cairo': 'القاهرة',
+        'cancun': 'كانكون',
+        'cape_town': 'كيب تاون',
+        'casablanca': 'الدار البيضاء',
+        'dahab': 'دهب',
+        'doha': 'الدوحة',
+        'dubai': 'دبي',
+        'gudauri': 'جوداوري',
+        'hong_kong': 'هونغ كونغ',
+        'hurghada': 'الغردقة',
+        'innsbruck': 'إنسبروك',
+        'istanbul': 'إسطنبول',
+        'jeddah': 'جدة',
+        'kuala_lumpur': 'كوالالمبور',
+        'kuwait_city': 'الكويت',
+        'lisbon': 'لشبونة',
+        'london': 'لندن',
+        'luxor': 'الأقصر',
+        'madrid': 'مدريد',
+        'maldives': 'المالديف',
+        'marrakech': 'مراكش',
+        'marsa_alam': 'مرسى علم',
+        'miami': 'ميامي',
+        'milan': 'ميلان',
+        'munich': 'ميونخ',
+        'muscat': 'مسقط',
+        'new_york': 'نيويورك',
+        'nice': 'نيس',
+        'nuweiba': 'نويبع',
+        'oslo': 'أوسلو',
+        'paris': 'باريس',
+        'prague': 'براغ',
+        'rio_de_janeiro': 'ريو دي جانيرو',
+        'riyadh': 'الرياض',
+        'rome': 'روما',
+        'rovaniemi': 'رو�انييمي',
+        'santorini': 'سانتوريني',
+        'shahdag': 'شاهداغ',
+        'sharm_el_sheikh': 'شرم الشيخ',
+        'singapore': 'سنغافورة',
+        'sydney': 'سيدني',
+        'tokyo': 'طوكيو',
+        'venice': 'البندقية',
+        'vienna': 'فيينا',
+        'amman': 'عمّان',
+        'fez': 'فاس',
+        'tunis': 'تونس',
+        'goreme': 'غوريم',
+        'petra': 'البتراء',
+        'lyon': 'ليون',
+        'florence': 'فلورنسا',
+        'naples': 'نابولي',
+        'seville': 'إشبيلية',
+        'porto': 'بورتو',
+        'edinburgh': 'إدنبرة',
+        'zurich': 'زيورخ',
+        'reykjavik': 'ريكيافيك',
+        'stockholm': 'ستوكهولم',
+        'copenhagen': 'كوبنهاغن',
+        'helsinki': 'هلسنكي',
+        'budapest': 'بودابست',
+        'kyoto': 'كيوتو',
+        'osaka': 'أوساكا',
+        'seoul': 'سول',
+        'denpasar': 'دينباسار',
+        'jakarta': 'جاكرتا',
+        'shanghai': 'شنغهاي',
+        'beijing': 'بكين',
+        'agra': 'أغرا',
+        'new_delhi': 'نيودلهي',
+        'male': 'مالِه',
+        'colombo': 'كولومبو',
+        'kathmandu': 'كاتماندو',
+        'los_angeles': 'لوس أنجلوس',
+        'san_francisco': 'سان فرانسيسكو',
+        'las_vegas': 'لاس فيغاس',
+        'honolulu': 'هونولولو',
+        'mexico_city': 'مكسيكو سيتي',
+        'havana': 'هافانا',
+        'panama_city': 'مدينة بنما',
+        's_o_paulo': 'ساو باولو',
+        'buenos_aires': 'بوينس آيرس',
+        'lima': 'ليما',
+        'cusco': 'كوسكو',
+        'cartagena': 'قرطاجنة',
+        'santiago': 'سانتياغو',
+        'johannesburg': 'جوهانسبرغ',
+        'nairobi': 'نيروبي',
+        'zanzibar_city': 'مدينة زنجبار',
+        'port_louis': 'بورت لويس',
+        'melbourne': 'ملبورن',
+        'brisbane': 'برزبين',
+        'queenstown': 'كوينزتاون',
+        'auckland': 'أوكلاند',
+        'suva': 'سوفا',
+        'other': '$name',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String destinationRegionName(String name) {
-    String _temp0 = intl.Intl.selectLogic(name, {
-      'australia': 'أستراليا',
-      'austria': 'النمسا',
-      'brazil': 'البرازيل',
-      'czechia': 'التشيك',
-      'egypt': 'مصر',
-      'finland': 'فنلندا',
-      'france': 'فرنسا',
-      'georgia': 'جورجيا',
-      'germany': 'ألمانيا',
-      'greece': 'اليونان',
-      'hong_kong': 'هونغ كونغ',
-      'indonesia': 'إندونيسيا',
-      'italy': 'إيطاليا',
-      'japan': 'اليابان',
-      'jordan': 'الأردن',
-      'kuwait': 'الكويت',
-      'maldives': 'المالديف',
-      'malaysia': 'ماليزيا',
-      'mexico': 'المكسيك',
-      'morocco': 'المغرب',
-      'netherlands': 'هولندا',
-      'norway': 'النرويج',
-      'oman': 'عُمان',
-      'portugal': 'البرتغال',
-      'qatar': 'قطر',
-      'saudi_arabia': 'السعودية',
-      'singapore': 'سنغافورة',
-      'south_africa': 'جنوب أفريقيا',
-      'spain': 'إسبانيا',
-      'thailand': 'تايلاند',
-      'turkey': 'تركيا',
-      'united_arab_emirates': 'الإمارات العربية المتحدة',
-      'united_kingdom': 'المملكة المتحدة',
-      'united_states': 'الولايات المتحدة',
-      'middle_east_north_africa': 'الشرق الأوسط وشمال أفريقيا',
-      'europe': 'أوروبا',
-      'asia': 'آسيا',
-      'north_america': 'أمريكا الشمالية',
-      'south_america': 'أمريكا الجنوبية',
-      'sub_saharan_africa': 'أفريقيا جنوب الصحراء',
-      'oceania': 'أوقيانوسيا',
-      'other': '$name',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      name,
+      {
+        'australia': 'أستراليا',
+        'austria': 'النمسا',
+        'brazil': 'البرازيل',
+        'czechia': 'التشيك',
+        'egypt': 'مصر',
+        'finland': 'فنلندا',
+        'france': 'فرنسا',
+        'georgia': 'جورجيا',
+        'germany': 'ألمانيا',
+        'greece': 'اليونان',
+        'hong_kong': 'هونغ كونغ',
+        'indonesia': 'إندونيسيا',
+        'italy': 'إيطاليا',
+        'japan': 'اليابان',
+        'jordan': 'الأردن',
+        'kuwait': 'الكويت',
+        'maldives': 'المالديف',
+        'malaysia': 'ماليزيا',
+        'mexico': 'المكسيك',
+        'morocco': 'المغرب',
+        'netherlands': 'هولندا',
+        'norway': 'النرويج',
+        'oman': 'عُمان',
+        'portugal': 'البرتغال',
+        'qatar': 'قطر',
+        'saudi_arabia': 'السعودية',
+        'singapore': 'سنغافورة',
+        'south_africa': 'جنوب أفريقيا',
+        'spain': 'إسبانيا',
+        'thailand': 'تايلاند',
+        'turkey': 'تركيا',
+        'united_arab_emirates': 'الإمارات العربية المتحدة',
+        'united_kingdom': 'المملكة المتحدة',
+        'united_states': 'الولايات المتحدة',
+        'middle_east_north_africa': 'الشرق الأوسط وشمال أفريقيا',
+        'europe': 'أوروبا',
+        'asia': 'آسيا',
+        'north_america': 'أمريكا الشمالية',
+        'south_america': 'أمريكا الجنوبية',
+        'sub_saharan_africa': 'أفريقيا جنوب الصحراء',
+        'oceania': 'أوقيانوسيا',
+        'other': '$name',
+      },
+    );
     return '$_temp0';
   }
 
@@ -2581,8 +2355,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeNearbyLocationTitle => 'فعّل الموقع لرؤية الإقامات القريبة';
 
   @override
-  String get homeNearbyLocationBody =>
-      'بنستخدم منطقتك ندور على فنادق قريبة منك فعلًا. موقعك الدقيق لا يتم تخزينه أبدًا.';
+  String get homeNearbyLocationBody => 'بنستخدم منطقتك ندور على فنادق قريبة منك فعلًا. موقعك الدقيق لا يتم تخزينه أبدًا.';
 
   @override
   String get homeNearbyEmptyTitle => 'لا توجد إقامات قريبة الآن';
@@ -2597,8 +2370,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeNearbyErrorBody => 'يرجى التحقق من اتصالك بالإنترنت.';
 
   @override
-  String get homeNearbyPromotionalNote =>
-      'سعر ترويجي لليلة الواحدة خلال الـ 7 ليالي الجاية. السعر الفعلي يظهر بعد ما تختار التواريخ.';
+  String get homeNearbyPromotionalNote => 'سعر ترويجي لليلة الواحدة خلال الـ 7 ليالي الجاية. السعر الفعلي يظهر بعد ما تختار التواريخ.';
 
   @override
   String homeNearbyRadius(String radius) {
@@ -2637,12 +2409,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nearbyHotelLiveResults => 'أسعار فعلية لتواريخك';
 
   @override
-  String get nearbyHotelNoLiveOffer =>
-      'لا يوجد عرض فعلي لهذا الفندق في التواريخ المحددة.';
+  String get nearbyHotelNoLiveOffer => 'لا يوجد عرض فعلي لهذا الفندق في التواريخ المحددة.';
 
   @override
-  String get nearbyHotelPromotionalCaption =>
-      'سعر ترويجي للاكتشاف (مش عرض حجز فعلي)';
+  String get nearbyHotelPromotionalCaption => 'سعر ترويجي للاكتشاف (مش عرض حجز فعلي)';
 
   @override
   String get settingsCitySelection => 'اختيار المدينة';
@@ -2684,12 +2454,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cityPickerCurrent => 'الاختيار الحالي';
 
   @override
-  String get locationCardTitle =>
-      'فعّل الموقع لاكتشاف الفنادق والإقامات القريبة منك';
+  String get locationCardTitle => 'فعّل الموقع لاكتشاف الفنادق والإقامات القريبة منك';
 
   @override
-  String get locationCardBody =>
-      'بنستخدم منطقتك نعرض لك إقامات حواليك. موقعك الدقيق لا يتم تخزينه أبدًا.';
+  String get locationCardBody => 'بنستخدم منطقتك نعرض لك إقامات حواليك. موقعك الدقيق لا يتم تخزينه أبدًا.';
 
   @override
   String get locationCardEnable => 'فعّل الموقع';

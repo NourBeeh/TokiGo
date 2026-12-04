@@ -12,9 +12,8 @@ import { flightDesignator } from '../providers/flight-itinerary';
 
 /**
  * Phase 3B — Nuitee flights adapter behind the shared FlightProvider contract
- * (user decision 2026-09-08: flights = Duffel first, Nuitee as the swappable
- * alternative, switchable from the admin provider panel; same key gate as
- * the hotel adapter).
+ * (user decision 2026-09-08: flights = Duffel first, Nuitee as a swappable
+ * alternative; same key gate as the hotel adapter).
  *
  * API contract per docs.liteapi.travel (v3.0, verified 2026-09-08):
  *   POST /v3.0/flights/rates   header X-API-Key

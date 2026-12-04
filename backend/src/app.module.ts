@@ -15,7 +15,6 @@ import { OffersModule } from './modules/offers/offers.module';
 import { HomeModule } from './modules/home/home.module';
 import { CacheModule } from './modules/cache/cache.module';
 import { ImagesModule } from './modules/images/images.module';
-import { AdminModule } from './modules/admin/admin.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AiConversationModule } from './modules/ai/ai.conversation.module';
 import { AuditModule } from './modules/audit/audit.module';
@@ -80,7 +79,6 @@ import { AgentsModule } from './modules/agents/agents.module';
     HomeModule,
     CacheModule,
     ImagesModule,
-    AdminModule,
     AiModule,
     AiConversationModule,
     AuditModule,

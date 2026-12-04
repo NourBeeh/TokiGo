@@ -225,6 +225,7 @@ describe('AuthService.me', () => {
       displayName: 'Nour',
       passwordHash: 'secret-hash',
       isActive: true,
+      role: 'admin',
     });
 
     const me = await service.me('user-1');
@@ -234,9 +235,9 @@ describe('AuthService.me', () => {
         id: 'user-1',
         email: 'user@example.com',
         displayName: 'Nour',
-        role: 'user',
       }),
     );
+    expect(me).not.toHaveProperty('role');
   });
 
   it('rejects missing or inactive users', async () => {

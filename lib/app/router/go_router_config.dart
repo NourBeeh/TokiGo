@@ -14,7 +14,6 @@ import '../../core/theme/app_colors.dart';
 import '../../features/ai/presentation/widgets/swipe_from_right_to_pop.dart';
 import '../../features/bag/presentation/pages/bag_page.dart';
 import '../../features/bag/presentation/pages/trip_details_page.dart';
-import '../../features/admin/presentation/pages/admin_page.dart';
 import '../../features/ai/presentation/pages/ai_chat_page.dart';
 import '../../features/ai/presentation/pages/ai_memory_page.dart';
 import '../../features/booking/presentation/pages/add_ons_page.dart';
@@ -401,18 +400,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       // Full-screen AI chat — a root route so Today's chrome does not render
       // on top of it. The horizontal page transition keeps the unified motion
       // language; visible and system Back controls pop the route.
-      // Admin panel — root route (ADM-A2).
-      GoRoute(
-        path: '/admin',
-        name: 'admin',
-        parentNavigatorKey: _rootNavigatorKey,
-        pageBuilder: (context, state) => slideFromRightPage(
-          key: state.pageKey,
-          restorationId: state.pageKey.value,
-          name: 'admin',
-          child: const SwipeFromRightToPop(child: AdminPage()),
-        ),
-      ),
       GoRoute(
         path: '/ai-chat',
         name: 'ai_chat',

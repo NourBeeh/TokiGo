@@ -72,4 +72,47 @@ void main() {
     );
     expect(repository.fetchCount, 0);
   });
+
+  test(
+    'only an explicit personalization opt-out is reported as disabled',
+    () async {
+      final disabledRepository = _FakeProfileRepository(
+        const ProfileView(userId: 'user-1', personalizationEnabled: false),
+      );
+      final disabledContainer = ProviderContainer(
+        overrides: [
+          authUserProvider.overrideWithValue(
+            const AuthUser(id: 'user-1', email: 'traveller@example.com'),
+          ),
+          profileRepositoryProvider.overrideWithValue(disabledRepository),
+        ],
+      );
+      addTearDown(disabledContainer.dispose);
+
+      expect(
+        await disabledContainer.read(
+          aiChatPersonalizationEnabledProvider.future,
+        ),
+        isFalse,
+      );
+
+      final unavailableRepository = _FakeProfileRepository(null);
+      final unavailableContainer = ProviderContainer(
+        overrides: [
+          authUserProvider.overrideWithValue(
+            const AuthUser(id: 'user-1', email: 'traveller@example.com'),
+          ),
+          profileRepositoryProvider.overrideWithValue(unavailableRepository),
+        ],
+      );
+      addTearDown(unavailableContainer.dispose);
+
+      expect(
+        await unavailableContainer.read(
+          aiChatPersonalizationEnabledProvider.future,
+        ),
+        isNull,
+      );
+    },
+  );
 }
