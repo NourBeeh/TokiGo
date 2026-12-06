@@ -367,6 +367,7 @@ class _FlightSearchPageState extends ConsumerState<FlightSearchPage> {
       context,
       title: l10n.pickerFromTitle,
       entries: kAirports,
+      customEntryBuilder: airportEntryForQuery,
       onSelected: (entry) => setState(() => _originCtrl.text = entry.code),
     );
   }
@@ -377,6 +378,7 @@ class _FlightSearchPageState extends ConsumerState<FlightSearchPage> {
       context,
       title: l10n.pickerToTitle,
       entries: kAirports,
+      customEntryBuilder: airportEntryForQuery,
       onSelected: (entry) => setState(() => _destCtrl.text = entry.code),
     );
   }
@@ -439,6 +441,17 @@ class _FlightSearchPageState extends ConsumerState<FlightSearchPage> {
           ..showSnackBar(SnackBar(content: Text(l10n.flightLegsIncomplete)));
         return;
       }
+      final bool sameRouteLeg = legs.any(
+        (FlightSearchLeg leg) => isSameRouteCode(leg.origin, leg.destination),
+      );
+      if (sameRouteLeg) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.flightSameOriginDestination)),
+          );
+        return;
+      }
       final params = FlightSearchParams(
         origin: legs.first.origin,
         destination: legs.first.destination,
@@ -469,6 +482,14 @@ class _FlightSearchPageState extends ConsumerState<FlightSearchPage> {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(SnackBar(content: Text(l10n.flightRouteRequired)));
+      return;
+    }
+    if (isSameRouteCode(_originCtrl.text, _destCtrl.text)) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.flightSameOriginDestination)),
+        );
       return;
     }
     final params = FlightSearchParams(
@@ -1211,6 +1232,7 @@ class _FlightSearchPageState extends ConsumerState<FlightSearchPage> {
       context,
       title: title,
       entries: kAirports,
+      customEntryBuilder: airportEntryForQuery,
       onSelected: (entry) => setState(() => controller.text = entry.code),
     );
   }

@@ -8,8 +8,9 @@ import 'package:tokigo/core/domain/models/search/hotel_search_params.dart';
 import 'package:tokigo/core/theme/app_spacing.dart';
 import 'package:tokigo/core/theme/app_typography.dart';
 import 'package:tokigo/core/ui/localized_date.dart';
+import 'package:tokigo/core/widgets/app_back_button.dart';
+import 'package:tokigo/core/widgets/app_icon_action.dart';
 import 'package:tokigo/core/widgets/compact_stepper_row.dart';
-import 'package:tokigo/core/widgets/page_header.dart';
 import 'package:tokigo/core/widgets/pressable.dart';
 import 'package:tokigo/core/widgets/section_header.dart';
 import 'package:tokigo/features/home/domain/promotional_stay.dart';
@@ -55,6 +56,7 @@ class _NearbyHotelDetailsPageState
   late DateTime _checkOut;
   int _adults = 2;
   int _rooms = 1;
+  int _photoIndex = 0;
 
   @override
   void initState() {
@@ -126,6 +128,10 @@ class _NearbyHotelDetailsPageState
     final bool showNoLiveOffer =
         searchState.status == HotelSearchStatus.success && liveResults.isEmpty;
     final bool showSearchError = searchState.status == HotelSearchStatus.error;
+    final List<String> photos = <String>{
+      if (stay.image != null && stay.image!.isNotEmpty) stay.image!,
+      ...stay.images.where((String image) => image.isNotEmpty),
+    }.toList(growable: false);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -133,37 +139,96 @@ class _NearbyHotelDetailsPageState
         child: CustomScrollView(
           slivers: <Widget>[
             SliverToBoxAdapter(
-              child: AppPageHeader(
-                subtitle: <String>[
-                  stay.city,
-                  stay.country,
-                ].where((String part) => part.isNotEmpty).join(', '),
+              child: SizedBox(
+                height: (MediaQuery.sizeOf(context).height * 0.48)
+                    .clamp(280.0, 520.0)
+                    .toDouble(),
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    if (photos.isEmpty)
+                      Container(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.house_rounded, size: 48),
+                      )
+                    else
+                      PageView.builder(
+                        key: const ValueKey<String>('hotel-photo-gallery'),
+                        itemCount: photos.length,
+                        onPageChanged: (int index) {
+                          setState(() => _photoIndex = index);
+                        },
+                        itemBuilder: (BuildContext context, int index) =>
+                            CachedHotelImage(
+                              url: photos[index],
+                              width: double.infinity,
+                              height: double.infinity,
+                            ),
+                      ),
+                    const IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: <Color>[
+                              Color(0x55000000),
+                              Color(0x00000000),
+                              Color(0x33000000),
+                            ],
+                            stops: <double>[0, 0.45, 1],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const PositionedDirectional(
+                      start: AppSpacing.md,
+                      top: AppSpacing.sm,
+                      child: AppBackButton(variant: AppIconActionVariant.disc),
+                    ),
+                    if (photos.length > 1)
+                      PositionedDirectional(
+                        end: AppSpacing.md,
+                        bottom: AppSpacing.md,
+                        child: DecoratedBox(
+                          key: const ValueKey<String>('hotel-photo-counter'),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xxs,
+                            ),
+                            child: Text(
+                              '${_photoIndex + 1} / ${photos.length}',
+                              style: AppTypography.forLight().caption.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
                   AppSpacing.lg,
-                  0,
                   AppSpacing.lg,
-                  AppSpacing.md,
+                  AppSpacing.lg,
+                  0,
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: (stay.image == null || stay.image!.isEmpty)
-                      ? Container(
-                          height: 200,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          alignment: Alignment.center,
-                          child: const Icon(Icons.house_rounded, size: 40),
-                        )
-                      : CachedHotelImage(
-                          url: stay.image!,
-                          width: double.infinity,
-                          height: 200,
-                        ),
+                child: Text(
+                  stay.hotelName,
+                  style: AppTypography.forLight().title,
                 ),
               ),
             ),
@@ -186,33 +251,6 @@ class _NearbyHotelDetailsPageState
                         stay.distanceKm.toStringAsFixed(1),
                       ),
                       style: AppTypography.forLight().body,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    // The promotional price is a discovery caption only. It is
-                    // never presented as a live booking offer.
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            '${l10n.unitNight}: ${stay.promotionalMinimumPrice.toStringAsFixed(0)} ${stay.currency}',
-                            style: AppTypography.forLight().titleMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.xxs),
-                          Text(
-                            l10n.nearbyHotelPromotionalCaption,
-                            style: AppTypography.forLight().caption,
-                          ),
-                        ],
-                      ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     SectionHeader(title: l10n.nearbyHotelSelectDates),

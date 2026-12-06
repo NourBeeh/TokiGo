@@ -342,6 +342,11 @@ export class NearbyStaysService {
         city: hotel.city,
         country: hotel.countryCode,
         image: hotel.imageUrl ?? null,
+        images: hotel.imageUrls.length > 0
+          ? hotel.imageUrls
+          : hotel.imageUrl
+            ? [hotel.imageUrl]
+            : [],
         latitude: hotel.latitude,
         longitude: hotel.longitude,
         distanceKm: Math.round(distanceKm * 100) / 100,

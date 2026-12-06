@@ -162,6 +162,11 @@ void main() {
       'hotelName': 'Hotel',
       'city': 'Cairo',
       'country': 'EG',
+      'image': 'https://example.com/hotel.jpg',
+      'images': <String>[
+        'https://example.com/hotel.jpg',
+        'https://example.com/room.jpg',
+      ],
       'latitude': 30.05,
       'longitude': 31.24,
       'distanceKm': 2.5,
@@ -175,6 +180,10 @@ void main() {
     });
     expect(valid, isNotNull);
     expect(valid!.promotionalMinimumPrice, 120);
+    expect(valid.images, <String>[
+      'https://example.com/hotel.jpg',
+      'https://example.com/room.jpg',
+    ]);
     expect(valid.hasRealReviews, isTrue);
 
     expect(

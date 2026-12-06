@@ -49,6 +49,7 @@ void main() {
     city: 'Cairo',
     country: 'EG',
     image: null,
+    images: const <String>[],
     latitude: 30.05,
     longitude: 31.24,
     distanceKm: 2.5,
@@ -107,10 +108,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // The promotional discovery price is shown, clearly labelled.
+      expect(find.text('Riverside Grand'), findsOneWidget);
+      expect(find.text('Cairo'), findsNothing);
+      expect(find.textContaining('120 USD'), findsNothing);
       expect(
-        find.textContaining('Promotional discovery price'),
-        findsOneWidget,
+        find.byKey(const ValueKey<String>('hotel-photo-gallery')),
+        findsNothing,
       );
       expect(find.text('Check availability'), findsOneWidget);
       expect(find.text('Live prices for your dates'), findsNothing);
@@ -131,6 +134,63 @@ void main() {
       expect(find.text('Live prices for your dates'), findsOneWidget);
     },
   );
+
+  testWidgets('multiple provider photos can be swiped in the full-width hero', (
+    WidgetTester tester,
+  ) async {
+    final PromotionalStay galleryStay = PromotionalStay(
+      hotelId: stay.hotelId,
+      hotelName: stay.hotelName,
+      city: stay.city,
+      country: stay.country,
+      image: 'http://127.0.0.1:1/main.jpg',
+      images: const <String>[
+        'http://127.0.0.1:1/main.jpg',
+        'http://127.0.0.1:1/room.jpg',
+      ],
+      latitude: stay.latitude,
+      longitude: stay.longitude,
+      distanceKm: stay.distanceKm,
+      promotionalMinimumPrice: stay.promotionalMinimumPrice,
+      currency: stay.currency,
+      searchedFromDate: stay.searchedFromDate,
+      searchedToDate: stay.searchedToDate,
+      occupancy: stay.occupancy,
+      nationality: stay.nationality,
+      provider: stay.provider,
+      fetchedAt: stay.fetchedAt,
+      locationConfidence: stay.locationConfidence,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          hotelRepositoryProvider.overrideWith((ref) => _FakeHotelRepo()),
+          offlineCacheProvider.overrideWith((ref) => MemoryOfflineCache()),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: NearbyHotelDetailsPage(stay: galleryStay),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('1 / 2'), findsOneWidget);
+    await tester.drag(
+      find.byKey(const ValueKey<String>('hotel-photo-gallery')),
+      const Offset(-500, 0),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('2 / 2'), findsOneWidget);
+  });
 
   group('adult distribution across rooms', () {
     test('one room takes the whole party', () {

@@ -229,6 +229,7 @@ class _HotelSearchPageState extends ConsumerState<HotelSearchPage> {
       context,
       title: AppLocalizations.of(context)!.pickerToTitle,
       entries: kCities,
+      customEntryBuilder: cityEntryForQuery,
       onSelected: (entry) => setState(() {
         _destination = entry.name;
         _destinationCountryCode = entry.countryCode;

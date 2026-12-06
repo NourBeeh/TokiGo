@@ -25,6 +25,8 @@ export interface ProviderHotelMetadata {
   imageObjectKey?: string;
   /** Provider's own photo URL, when it sent one. */
   imageUrl?: string;
+  /** Provider-supplied gallery URLs, when available. */
+  imageUrls?: string[];
 }
 
 const COUNTRY_NAMES: Record<string, string> = {
@@ -79,6 +81,24 @@ function finiteNumber(value: unknown): number | undefined {
     if (Number.isFinite(parsed)) return parsed;
   }
   return undefined;
+}
+
+function photoUrls(raw: any): string[] {
+  const candidates: unknown[] = [
+    raw?.main_photo,
+    ...(Array.isArray(raw?.images)
+      ? raw.images.map((image: any) =>
+          typeof image === 'string' ? image : image?.url,
+        )
+      : []),
+    raw?.thumbnail,
+  ];
+  return [...new Set(
+    candidates
+      .filter((value): value is string => typeof value === 'string')
+      .map((value) => value.trim())
+      .filter(Boolean),
+  )];
 }
 
 /**
@@ -184,6 +204,7 @@ export function mapProviderHotel(
       (typeof raw.main_photo === 'string' && raw.main_photo.trim()) ||
       (typeof raw.thumbnail === 'string' && raw.thumbnail.trim()) ||
       undefined,
+    imageUrls: photoUrls(raw),
   };
 }
 
@@ -254,6 +275,10 @@ export class HotelMetadataService {
       reviewCount: metadata.reviewCount ?? existing?.reviewCount ?? null,
       imageObjectKey: metadata.imageObjectKey ?? existing?.imageObjectKey ?? null,
       imageUrl: metadata.imageUrl ?? existing?.imageUrl ?? null,
+      imageUrls:
+        metadata.imageUrls && metadata.imageUrls.length > 0
+          ? metadata.imageUrls
+          : (existing?.imageUrls ?? []),
       isActive: true,
       isDeleted: false,
       lastSyncedAt: new Date(),

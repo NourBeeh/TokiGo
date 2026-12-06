@@ -26,6 +26,7 @@ class PromotionalStay {
     required this.fetchedAt,
     required this.locationConfidence,
     this.image,
+    this.images = const <String>[],
     this.rating,
     this.reviewCount,
     this.starClass,
@@ -36,6 +37,7 @@ class PromotionalStay {
   final String city;
   final String country;
   final String? image;
+  final List<String> images;
   final double latitude;
   final double longitude;
   final double distanceKm;
@@ -61,6 +63,7 @@ class PromotionalStay {
     'city': city,
     'country': country,
     'image': image,
+    'images': images,
     'latitude': latitude,
     'longitude': longitude,
     'distanceKm': distanceKm,
@@ -114,6 +117,13 @@ class PromotionalStay {
       city: map['city']?.toString().trim() ?? '',
       country: map['country']?.toString().trim() ?? '',
       image: map['image']?.toString().trim(),
+      images: map['images'] is List
+          ? (map['images'] as List<Object?>)
+                .whereType<String>()
+                .map((String url) => url.trim())
+                .where((String url) => url.isNotEmpty)
+                .toList(growable: false)
+          : const <String>[],
       latitude: latitude,
       longitude: longitude,
       distanceKm: distanceKm,

@@ -206,8 +206,13 @@ void main() {
         final BoxDecoration decoration = tile.decoration! as BoxDecoration;
 
         expect(tester.getSize(tileFinder).height, 68);
-        expect(decoration.color, surface);
-        expect(decoration.boxShadow, isEmpty);
+        expect(decoration.color, isNull);
+        expect(decoration.gradient, isA<LinearGradient>());
+        expect((decoration.gradient! as LinearGradient).colors, const <Color>[
+          Color(0xFFFFFFFF),
+          Color(0xFFFFFFFF),
+        ]);
+        expect(decoration.boxShadow, hasLength(1));
         expect(decoration.borderRadius, equals(BorderRadius.circular(18)));
         final Border boxBorder = decoration.border! as Border;
         expect(boxBorder.top.color, border);
@@ -225,6 +230,8 @@ void main() {
           final Image mark = tester.widget<Image>(glyph);
           expect(mark.width, HomeActionTile.iconSlotHeight);
           expect(mark.height, HomeActionTile.iconSlotHeight);
+          expect(mark.color, accent);
+          expect(mark.colorBlendMode, BlendMode.srcIn);
         } else {
           final Icon icon = tester.widget<Icon>(glyph);
           expect(icon.icon, icons[i]);

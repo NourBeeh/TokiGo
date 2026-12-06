@@ -9,8 +9,10 @@ function hotel(overrides: Partial<NearbyHotelRecord> = {}): NearbyHotelRecord {
     name: 'Hotel',
     city: 'Cairo',
     countryCode: 'EG',
+    category: null,
     imageObjectKey: null,
     imageUrl: 'https://example.com/hotel.jpg',
+    imageUrls: ['https://example.com/hotel.jpg', 'https://example.com/room.jpg'],
     latitude: 30.0444,
     longitude: 31.2357,
     rating: 4.5,
@@ -322,5 +324,9 @@ describe('NearbyStaysService', () => {
     expect(stay).not.toHaveProperty('prebookId');
     expect(stay).not.toHaveProperty('priceVerified');
     expect(stay.promotionalMinimumPrice).toBe(100);
+    expect(stay.images).toEqual([
+      'https://example.com/hotel.jpg',
+      'https://example.com/room.jpg',
+    ]);
   });
 });

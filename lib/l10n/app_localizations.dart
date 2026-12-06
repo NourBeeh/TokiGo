@@ -2795,11 +2795,23 @@ abstract class AppLocalizations {
   /// **'No matches'**
   String get pickerNoMatches;
 
+  /// No description provided for @pickerUseEnteredValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Use entered value'**
+  String get pickerUseEnteredValue;
+
   /// No description provided for @flightRouteRequired.
   ///
   /// In en, this message translates to:
   /// **'Choose where you are flying from and to first.'**
   String get flightRouteRequired;
+
+  /// No description provided for @flightSameOriginDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a destination different from your departure airport.'**
+  String get flightSameOriginDestination;
 
   /// No description provided for @hotelDestination.
   ///

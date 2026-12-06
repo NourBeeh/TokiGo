@@ -54,6 +54,27 @@ describe('mapProviderHotel — real provider field shapes', () => {
     // A fabricated "Hotel H3" would overwrite a real stored name on upsert.
     expect(mapped!.name).toBeUndefined();
   });
+
+  it('collects unique provider gallery photos with the primary first', () => {
+    const mapped = mapProviderHotel(
+      {
+        id: 'H4',
+        main_photo: ' https://example.com/main.jpg ',
+        images: [
+          { url: 'https://example.com/main.jpg' },
+          { url: 'https://example.com/room.jpg' },
+        ],
+        thumbnail: 'https://example.com/thumb.jpg',
+      },
+      'nuitee',
+    );
+
+    expect(mapped!.imageUrls).toEqual([
+      'https://example.com/main.jpg',
+      'https://example.com/room.jpg',
+      'https://example.com/thumb.jpg',
+    ]);
+  });
 });
 
 describe('HotelMetadataService.upsert — non-destructive sync', () => {
@@ -77,6 +98,7 @@ describe('HotelMetadataService.upsert — non-destructive sync', () => {
       reviewCount: 200,
       imageObjectKey: 'hotels/h1.jpg',
       imageUrl: 'https://example.com/h1.jpg',
+      imageUrls: ['https://example.com/h1.jpg', 'https://example.com/room.jpg'],
       isActive: true,
       isDeleted: false,
       lastSyncedAt: new Date('2026-01-01'),
@@ -116,6 +138,10 @@ describe('HotelMetadataService.upsert — non-destructive sync', () => {
     expect(values.reviewCount).toBe(200);
     expect(values.imageObjectKey).toBe('hotels/h1.jpg');
     expect(values.imageUrl).toBe('https://example.com/h1.jpg');
+    expect(values.imageUrls).toEqual([
+      'https://example.com/h1.jpg',
+      'https://example.com/room.jpg',
+    ]);
     expect(values.isActive).toBe(true);
     expect(values.isDeleted).toBe(false);
     expect(values.lastSyncedAt).toBeInstanceOf(Date);

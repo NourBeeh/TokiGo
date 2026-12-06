@@ -1416,7 +1416,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pickerNoMatches => 'مفيش نتائج';
 
   @override
+  String get pickerUseEnteredValue => 'استخدم القيمة المكتوبة';
+
+  @override
   String get flightRouteRequired => 'اختر نقطة الانطلاق والوصول الأول.';
+
+  @override
+  String get flightSameOriginDestination => 'اختر وجهة مختلفة عن مطار الانطلاق.';
 
   @override
   String get hotelDestination => 'الوجهة';

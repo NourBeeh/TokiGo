@@ -20,6 +20,8 @@ export interface PromotionalStay {
   city: string;
   country: string;
   image: string | null;
+  /** Additional provider-supplied photos, including the primary image. */
+  images: string[];
   latitude: number;
   longitude: number;
   /** Actual great-circle distance from the search center, in kilometres. */

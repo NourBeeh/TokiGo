@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tokigo/app/widgets/home_nav_buttons.dart';
 import 'package:tokigo/core/theme/app_theme.dart';
 import 'package:tokigo/features/home/domain/home_action.dart';
-import 'package:tokigo/features/home/presentation/home_design_tokens.dart';
 import 'package:tokigo/l10n/app_localizations.dart';
 
 Widget _app(
@@ -181,7 +181,9 @@ void main() {
     expect(box.height, closeTo(HomeActionTile.iconSize, 0.5));
   });
 
-  testWidgets('keeps the original card design at a fixed size', (tester) async {
+  testWidgets('renders pure-white cards with monochrome ink glyphs', (
+    tester,
+  ) async {
     _phoneSize(tester);
     // Wide enough to lay out all five tiles at once (the real Home row is a
     // lazy horizontal list, so a 320dp viewport builds only the first four).
@@ -209,6 +211,7 @@ void main() {
       Icons.directions_car_rounded,
       Icons.beach_access_rounded,
     ];
+    const Color ink = Color(0xFF111111);
 
     for (int i = 0; i < 4; i++) {
       final Finder tile = tileFinders.at(i);
@@ -217,11 +220,16 @@ void main() {
 
       expect(tester.getSize(tile).height, 68);
       expect(tester.getSize(tile).width, HomeActionBar.cardWidth);
-      expect(decoration.color, HomeDesignTokens.surface);
-      expect(decoration.boxShadow, isEmpty);
+      expect(decoration.gradient, isA<LinearGradient>());
+      final LinearGradient gradient = decoration.gradient! as LinearGradient;
+      expect(gradient.colors, <Color>[
+        const Color(0xFFFFFFFF),
+        const Color(0xFFFFFFFF),
+      ]);
+      expect(decoration.boxShadow, hasLength(1));
       expect(decoration.borderRadius, BorderRadius.circular(18));
       final Border border = decoration.border! as Border;
-      expect(border.top.color, HomeDesignTokens.border);
+      expect(border.top.color, const Color(0xFFDBDBDB));
       expect(border.top.width, 1);
 
       final Finder glyph = find
@@ -235,6 +243,8 @@ void main() {
         final Image mark = tester.widget<Image>(glyph);
         expect(mark.width, HomeActionTile.iconSlotHeight);
         expect(mark.height, HomeActionTile.iconSlotHeight);
+        expect(mark.color, ink);
+        expect(mark.colorBlendMode, BlendMode.srcIn);
         expect(
           (mark.image as AssetImage).assetName,
           HomeActionGlyph.parasolAsset(tester.element(tile)),
@@ -243,19 +253,57 @@ void main() {
         final Icon icon = tester.widget<Icon>(glyph);
         expect(icon.icon, icons[i]);
         expect(icon.size, HomeActionTile.iconSize);
-        expect(icon.color, HomeDesignTokens.accent);
+        expect(icon.color, ink);
       }
 
       final Text label = tester.widget<Text>(find.text(labels[i]));
       expect(label.style?.fontSize, 12);
       expect(label.style?.fontWeight, FontWeight.w600);
-      expect(label.style?.color, HomeDesignTokens.accent);
+      expect(label.style?.color, const Color(0xFF111111));
 
       final double iconBottom = _glyphBoxRect(tester, glyph, i == 3).bottom;
       final double labelTop = tester.getRect(_labelSlot(tile)).top;
       expect(labelTop - iconBottom, closeTo(4, 0.5));
     }
+    expect(
+      find.descendant(
+        of: find.byType(HomeActionBar),
+        matching: find.byType(BackdropFilter),
+      ),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('depresses the card face while it is held', (tester) async {
+    _phoneSize(tester);
+    await tester.pumpWidget(_app(HomeActionBar(onActionSelected: (_) {})));
+    await tester.pumpAndSettle();
+
+    final Finder tile = find.byKey(
+      const ValueKey<String>('home-action-flights'),
+    );
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(tile),
+    );
+    await tester.pump();
+
+    final Finder scaleFinder = find.descendant(
+      of: tile,
+      matching: find.byType(AnimatedScale),
+    );
+    expect(tester.widget<AnimatedScale>(scaleFinder).scale, 0.955);
+    final Finder faceFinder = find.descendant(
+      of: tile,
+      matching: find.byType(AnimatedContainer),
+    );
+    final BoxDecoration pressedFace =
+        tester.widget<AnimatedContainer>(faceFinder).decoration!
+            as BoxDecoration;
+    expect(pressedFace.boxShadow, hasLength(1));
+
+    await gesture.up();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('centres all four cards with equal outer spacing', (
@@ -362,6 +410,20 @@ void main() {
   ) async {
     _phoneSize(tester);
     HomeAction? selected;
+    final List<MethodCall> platformCalls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        platformCalls.add(call);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     await tester.pumpWidget(
       _app(HomeActionBar(onActionSelected: (action) => selected = action)),
     );
@@ -391,6 +453,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(selected, HomeAction.hotels);
+    expect(
+      platformCalls
+          .where((call) => call.method == 'HapticFeedback.vibrate')
+          .map((call) => call.arguments),
+      contains('HapticFeedbackType.selectionClick'),
+    );
   });
 
   testWidgets('Arabic keeps the four cards centred in RTL', (tester) async {

@@ -19,7 +19,9 @@ same dark master, so switching alternates cannot resurrect the retired parasol.
 
 The letterforms come straight from the Home header's spec, mirrored from
 `lib/core/ui/app_wordmark.dart` via `generate_wordmark.py`: Manrope Variable at
-weight 800, -1.2% tracking, 0.16em gap. Both halves share one white ink; the
+weight 800, -1.2% tracking, 0em gap in the launcher icon (owner
+decision: TOKIGO contiguous; the in-app wordmark keeps its 0.16em gap).
+Both halves share one white ink; the
 red "Go" was removed from the wordmark everywhere. The glyph outlines are lifted from the
 bundled font with fontTools so the SVG masters stay vector.
 
@@ -59,10 +61,11 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 # One source of truth for the brand values: generate_wordmark.py already mirrors
 # AppWordmark / AppColors and verifies the raster wordmark against that spec.
-from generate_wordmark import FONT_PATH, GAP_EM, INK, INK_DARK, TRACKING_EM, WEIGHT
+from generate_wordmark import FONT_PATH, INK, INK_DARK, TRACKING_EM, WEIGHT
 
 CANVAS = 1024
 SAFE_FRACTION = 0.66  # Android adaptive icons guarantee the central 66% circle
+LAUNCHER_GAP_EM = 0.0  # TOKIGO contiguous in the launcher icon (no space)
 OUT_DIR = Path("assets/icon")
 RENDER_HELPER = Path("tool/branding/render_svg.js")
 
@@ -143,7 +146,7 @@ def build_svg(
     """
     toki, toki_box, toki_advance = _half(font, "Toki")
     go_parts, go_box, _ = _half(font, "Go")
-    gap = GAP_EM * font["head"].unitsPerEm
+    gap = LAUNCHER_GAP_EM * font["head"].unitsPerEm
     go_dx = toki_advance + gap
     go_parts = [(x + go_dx, path) for x, path in go_parts]
     if go_box is not None:

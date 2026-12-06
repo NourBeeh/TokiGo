@@ -110,6 +110,7 @@ class _CarSearchPageState extends ConsumerState<CarSearchPage> {
       context,
       title: l10n.carPickupLocation,
       entries: kCities,
+      customEntryBuilder: cityEntryForQuery,
       onSelected: (entry) => setState(() => _pickupCtrl.text = entry.name),
     );
   }
@@ -120,6 +121,7 @@ class _CarSearchPageState extends ConsumerState<CarSearchPage> {
       context,
       title: l10n.carDropoffLocation,
       entries: kCities,
+      customEntryBuilder: cityEntryForQuery,
       onSelected: (entry) => setState(() => _dropoffCtrl.text = entry.name),
     );
   }

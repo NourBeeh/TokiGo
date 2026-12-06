@@ -1409,7 +1409,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickerNoMatches => 'No matches';
 
   @override
+  String get pickerUseEnteredValue => 'Use entered value';
+
+  @override
   String get flightRouteRequired => 'Choose where you are flying from and to first.';
+
+  @override
+  String get flightSameOriginDestination => 'Choose a destination different from your departure airport.';
 
   @override
   String get hotelDestination => 'Destination';

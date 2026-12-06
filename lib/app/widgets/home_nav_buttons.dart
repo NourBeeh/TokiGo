@@ -152,6 +152,8 @@ class HomeActionGlyph extends StatelessWidget {
                   width: slotHeight,
                   height: slotHeight,
                   fit: BoxFit.contain,
+                  color: color,
+                  colorBlendMode: BlendMode.srcIn,
                 ),
               )
             : Icon(definition.icon, size: glyphSize, color: color),
@@ -160,11 +162,9 @@ class HomeActionGlyph extends StatelessWidget {
   }
 }
 
-/// Home shortcuts for travel services — the owner's spec: a horizontal row of
-/// equal white tiles (Flights, Stays, Cars, Packages), each a 68dp white tile
-/// with 18dp corners ([AppRadius.lg]), a hairline border, a 28px accent glyph
-/// (the parasol for Packages, by owner exception) and a 12/600 accent label
-/// 4dp below it ([AppSpacing.xs]). No shadows.
+/// Home shortcuts for travel services: pure-white tiles with monochrome
+/// ink glyphs and a tactile pressed state, sitting quietly under the
+/// photo hero.
 ///
 /// On Home these tiles are a CONTENT SWITCHER, not navigation: when
 /// [onActionSelected] is supplied the tile reports the tapped [HomeAction] and
@@ -290,10 +290,9 @@ class HomeActionBar extends StatelessWidget {
   }
 }
 
-/// One restrained service shortcut: an accent glyph and a clear, single-line
-/// accent label, centred in the spec's bordered tile. The selected tile gets
-/// an accent-tinted surface and a 2dp accent frame so the active service is
-/// unmistakable without changing the dashboard's colour language.
+/// One pure-white service shortcut with a softly raised edge. Press
+/// feedback depresses its face while preserving the native selection
+/// haptic sent by [_tap].
 class HomeActionTile extends StatefulWidget {
   const HomeActionTile({
     super.key,
@@ -357,9 +356,17 @@ class _HomeActionTileState extends State<HomeActionTile> {
     final typography = Theme.of(context).brightness == Brightness.dark
         ? AppTypography.forDark()
         : AppTypography.forLight();
-    final accent = HomeDesignTokens.accentOf(context);
+    final bool isDark = HomeDesignTokens.isDark(context);
     final selected = widget.selected;
     final definition = widget.definition;
+    // Pure white in the light canvas (the token's surface step), ink
+    // glyphs/labels for every service — monochrome chrome under the
+    // colourful hero photograph, per the design system.
+    final Color ink = HomeDesignTokens.accentOf(context);
+    final Color faceColor = _pressed
+        ? HomeDesignTokens.pressedSurfaceOf(context)
+        : HomeDesignTokens.surfaceOf(context);
+    final BorderRadius borderRadius = AppRadius.lgBorder;
 
     return Semantics(
       button: true,
@@ -374,55 +381,75 @@ class _HomeActionTileState extends State<HomeActionTile> {
         behavior: HitTestBehavior.opaque,
         child: AnimatedScale(
           scale: _pressed ? 0.955 : 1.0,
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOut,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            height: HomeActionTile.height,
-            decoration: BoxDecoration(
-              color: _pressed
-                  ? HomeDesignTokens.pressedSurfaceOf(context)
-                  : selected
-                  ? accent.withValues(alpha: 0.08)
-                  : HomeDesignTokens.surfaceOf(context),
-              borderRadius: AppRadius.lgBorder,
-              border: Border.all(
-                color: selected ? accent : HomeDesignTokens.borderOf(context),
-                width: selected ? 2 : 1,
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+          child: Transform.translate(
+            offset: Offset(0, _pressed ? 2 : 0),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              height: HomeActionTile.height,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[faceColor, faceColor],
+                ),
+                borderRadius: borderRadius,
+                border: Border.all(
+                  color: selected
+                      ? ink
+                      : HomeDesignTokens.borderOf(context),
+                  width: selected ? 2 : 1,
+                ),
+                boxShadow: _pressed
+                    ? <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.24 : 0.08,
+                          ),
+                          blurRadius: 3,
+                          offset: const Offset(0, 1),
+                        ),
+                      ]
+                    : <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.30 : 0.08,
+                          ),
+                          blurRadius: 11,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
               ),
-              // The spec's tiles carry no elevation.
-              boxShadow: const <BoxShadow>[],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                HomeActionGlyph(definition: definition, color: accent),
-                const SizedBox(height: HomeActionTile.iconLabelGap),
-                Transform.translate(
-                  offset: const Offset(0, -HomeActionTile.labelLift),
-                  child: SizedBox(
-                    key: ValueKey<String>(
-                      'home-action-label-${definition.action.id}',
-                    ),
-                    height: HomeActionTile.labelSlotHeight,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xs,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  HomeActionGlyph(definition: definition, color: ink),
+                  const SizedBox(height: HomeActionTile.iconLabelGap),
+                  Transform.translate(
+                    offset: const Offset(0, -HomeActionTile.labelLift),
+                    child: SizedBox(
+                      key: ValueKey<String>(
+                        'home-action-label-${definition.action.id}',
                       ),
-                      // Centring inside the fixed slot keeps every label on
-                      // one row even when FittedBox shrinks a long one.
-                      child: Center(
-                        child: ExcludeSemantics(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              definition.label,
-                              maxLines: 1,
-                              textAlign: TextAlign.center,
-                              style: typography.captionSemibold.copyWith(
-                                fontSize: HomeActionTile.labelSize,
-                                color: accent,
+                      height: HomeActionTile.labelSlotHeight,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xs,
+                        ),
+                        child: Center(
+                          child: ExcludeSemantics(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                definition.label,
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                style: typography.captionSemibold.copyWith(
+                                  fontSize: HomeActionTile.labelSize,
+                                  color: ink,
+                                ),
                               ),
                             ),
                           ),
@@ -430,8 +457,8 @@ class _HomeActionTileState extends State<HomeActionTile> {
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

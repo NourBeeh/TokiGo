@@ -13,12 +13,14 @@ import 'package:tokigo/l10n/app_localizations.dart';
 ///
 /// The bell and the avatar are the only notifications/profile affordances on a
 /// browse page, so a second copy (or a missing one) is a regression.
+///
 class HomeTopBar extends StatelessWidget {
   const HomeTopBar({super.key});
 
   @override
   Widget build(BuildContext context) {
     final typography = AppTypography.forLight();
+    final Color ink = context.tokigoColors.textPrimary;
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -46,8 +48,8 @@ class HomeTopBar extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: AppWordmark(
                         base: typography.title,
-                        inkColor: context.tokigoColors.textPrimary,
-                        goColor: context.tokigoColors.textPrimary,
+                        inkColor: ink,
+                        goColor: ink,
                         gapEmOverride: 0,
                       ),
                     ),
@@ -56,7 +58,7 @@ class HomeTopBar extends StatelessWidget {
               ),
               const Spacer(),
               AnimatedNotificationBell(
-                normalColor: context.tokigoColors.textPrimary,
+                normalColor: ink,
                 onTap: () => context.push('/notifications'),
               ),
               const _HomeAvatar(),
@@ -81,6 +83,7 @@ class _HomeAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.tokigoColors;
 
     return Semantics(
       button: true,
@@ -97,17 +100,15 @@ class _HomeAvatar extends StatelessWidget {
               height: size,
               child: Container(
                 decoration: BoxDecoration(
-                  color: context.tokigoColors.surfaceSecondary,
+                  color: colors.surfaceSecondary,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: context.tokigoColors.hairlineStrong,
-                  ),
+                  border: Border.all(color: colors.hairlineStrong),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.person_rounded,
                   size: 22,
-                  color: context.tokigoColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ),

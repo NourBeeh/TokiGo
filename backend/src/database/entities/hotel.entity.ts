@@ -109,6 +109,10 @@ export class Hotel {
   @Column({ type: 'varchar', length: 1024, nullable: true })
   imageUrl?: string | null;
 
+  /** Provider-supplied gallery URLs, when available. */
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  imageUrls!: string[];
+
   @Column({ default: true })
   isActive!: boolean;
 

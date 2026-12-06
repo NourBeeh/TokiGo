@@ -14,6 +14,7 @@ export interface NearbyHotelRecord {
   category: string | null;
   imageObjectKey: string | null;
   imageUrl: string | null;
+  imageUrls: string[];
   latitude: number;
   longitude: number;
   rating: number | null;
@@ -30,6 +31,7 @@ interface RawHotelRow {
   category: string | null;
   imageObjectKey: string | null;
   imageUrl: string | null;
+  imageUrls: string[] | null;
   latitude: string | number;
   longitude: string | number;
   rating: string | number | null;
@@ -93,6 +95,7 @@ export class NearbyHotelRepository {
         category,
         "imageObjectKey",
         "imageUrl",
+        "imageUrls",
         latitude,
         longitude,
         rating,
@@ -136,6 +139,7 @@ export class NearbyHotelRepository {
       category: row.category ?? null,
       imageObjectKey: row.imageObjectKey ?? null,
       imageUrl: row.imageUrl ?? null,
+      imageUrls: Array.isArray(row.imageUrls) ? row.imageUrls : [],
       latitude,
       longitude,
       rating: row.rating === null ? null : Number(row.rating),
